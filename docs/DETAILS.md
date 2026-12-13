@@ -49,6 +49,24 @@ that, so neither of Recents' designs is added. Off by default. Checked against F
 Files already in Safe folder are not touched or deleted, but there is no way to open Safe folder any more: move them
 out first. Off by default. Checked against Files by Google 1.13458.
 
+## Display size
+
+Ported from the Maps patch of the same name (based on fangkampanat's UI density). Files gets its own display density,
+for Files only: other apps and the system keep theirs. **Settings › Morphe BYD Settings › Display size**: from 75% to
+150% of the system's size (Files restarts). With nothing chosen, Files keeps the system's size.
+
+- **Density**: Files' Application and the activities' shared base class (AppCompatActivity, so every screen) pass
+  their context through the extension (`display/DisplaySize`) as they start, which applies the chosen density.
+- **Morphe BYD Settings**: one row in Files' Settings (Other, above About) for this bundle's patches with settings,
+  named as in the Google Maps Automotive patches. Files builds its Settings rows with AndroidX Preference, whose names
+  are minified, so the patch builds the row with the same calls Files makes for its About row, found in Files' code.
+  Its dialogs are framework dialogs in Files' Material 3 Expressive look: Files' Expressive dialog theme, its colors
+  for the radio buttons, and the rounded surface and title painted from Files' theme (that dialog theme styles only
+  the buttons).
+
+Only Files' own screens change: Android's folder picker (the screen where you press "Use this folder" for a USB drive)
+is a system app and keeps the system's size. Checked against Files by Google 1.13458.
+
 ## Patch log
 
 While on, it records everything the app writes to Android's log (including the patches' own messages and crashes)
@@ -63,9 +81,10 @@ the update.
 ## Code layout (developer)
 
 Patches: `patches/src/main/kotlin/app/mapsvoice/patches/`: `files/` (MicroG-RE support, USB drives, Disable Recents,
-Disable Safe folder; `GmsCoreNames.kt`: Play services' names for MicroG-RE support) and `patchlog/` (Patch log). The
-code they add to Files: `extensions/extension/src/main/java/app/mapsvoice/extension/`: `FilesHide` (Disable Safe
-folder's menus), `FilesUsb` (USB drives) and `patchlog/` (Patch log).
+Disable Safe folder, Display size; `GmsCoreNames.kt`: Play services' names for MicroG-RE support), `settings/` (the
+Morphe BYD Settings row) and `patchlog/` (Patch log). The code they add to Files:
+`extensions/extension/src/main/java/app/mapsvoice/extension/`: `FilesHide` (Disable Safe folder's menus), `FilesUsb`
+(USB drives), `display/` (Display size), `settings/` (Morphe BYD Settings) and `patchlog/` (Patch log).
 
 These patches came from [google-maps-automotive-for-byd-destroyer](https://github.com/darkfakinaway69/google-maps-automotive-for-byd-destroyer) (up to its
 1.16.34), which keeps the Maps, YouTube Music and Spotify patches.

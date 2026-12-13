@@ -39,7 +39,7 @@ private val gmsLogger = Logger.getLogger("app.mapsvoice.patches.files.FilesGmsCo
 internal const val FILES_VERSION = "1.13458.1032388827.0-release"
 internal const val FILES_DOWNLOAD =
     "https://www.apkmirror.com/apk/google-inc/files-go/files-by-google-1-13458-1032388827-0-release-release/" +
-        "files-by-google-1-13458-1032388827-0-release-android-apk-download/"
+        "files-by-google-1-13458-1032388827-0-release-13-android-apk-download/"
 
 internal val COMPATIBILITY_FILES = Compatibility(
     name = "Files by Google",
