@@ -23,7 +23,8 @@ Betas may have bugs: report them with a [Patch log](#patch-log).
 |---|---|
 | MicroG-RE support | Runs Files without Google Play services, using MicroG-RE. Replaces the original app (uninstall it first if Android refuses). |
 | USB drives | Files only shows USB drives on Android 12 and newer: this makes them show on the head unit's Android 10, under **USB storage**, so you can install APKs and copy files from them. Files asks once for access to the drive. To eject, use the car's settings or unplug it. |
-| Disable Recents | Optional. Removes the Recents row from the Browse screen. |
+| Disable Recents | Optional. Removes the Recents row from the Browse screen (and from the Two panes folder pane). |
+| Disable Quick Share | Optional. Removes Quick Share: the Receive button on the home screen and the Quick Share entries in the folders' menus. |
 | Disable Safe folder | Optional. Removes Safe folder from Browse, Settings and the menus. Files already in it stay there: move them out first. |
 | Display size | Makes Files' text and buttons larger or smaller, for Files only: **Settings → Morphe BYD Settings → Display size**. |
 | Two panes | **Beta.** Files only shows its wide-screen layout (home beside a folder) on Android 12L and newer: this brings it to Android 12 and older. Categories, Internal storage and Other storage open in the folder pane. Folders on the right or the left, or off: **Settings → Morphe BYD Settings → Two panes**. |

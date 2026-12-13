@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0-dev.2 (beta)
+
+- New patch: **Disable Quick Share** (optional). Removes Quick Share from Files: the Receive button on the home
+  screen and the Quick Share entries in the folders' menus.
+- Two panes with **Disable Recents**: Back no longer brings Recents into the folder pane. The pane rests empty,
+  with a hint, until a folder or category is opened.
+- Two panes look: the home screen's search bar and the folders' toolbars and tabs no longer sit on tinted
+  rectangles cut off at the pane, and the folder card stays clear of the status and navigation bars.
+
 ## 1.1.0-dev.1 (beta)
 
 A beta, from the `dev` branch: Morphe Manager offers it only with prereleases turned on for this source.

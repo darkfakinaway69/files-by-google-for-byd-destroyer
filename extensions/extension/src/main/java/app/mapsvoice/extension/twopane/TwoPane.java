@@ -25,7 +25,7 @@ import app.mapsvoice.extension.settings.BydSettings;
  * chosen, with Files' own folder screen (the screen its folder activity shows) in it: Recents at first, then whatever
  * folder or category the home screen opens, as Files' split does. Each pane is laid out for half the width (see
  * {@link app.mapsvoice.extension.display.ActivityContext}). Back (or the folder's up arrow) at the top of the opened
- * folder brings the pane back to Recents.
+ * folder brings the pane back to Recents (with "Disable Recents": to an empty pane with a hint).
  * <p>
  * Chosen in Settings › Morphe BYD Settings › Two panes (on Android 12 and older only).
  */
@@ -120,19 +120,22 @@ public final class TwoPane {
             pane.setId(PANE_ID);
             boolean left = LEFT.equals(side(home));
             card(home, pane, left);
+            hint(home, pane);
             LinearLayout.LayoutParams paneParams =
                     pane.getTag() instanceof LinearLayout.LayoutParams ? (LinearLayout.LayoutParams) pane.getTag() : half();
             pane.setTag(null);
             if (left) row.addView(pane, paneParams);
             row.addView(main, half());
+            flattenBars(row);
             if (!left) row.addView(pane, paneParams);
             listen(home, pane);
             content.addView(row, new ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-            showFolder(home, PANE_ID, null, false);
+            rest(home, false);
             // Rebuilt (after a rotation): the pane gets back the folder it showed, still to be closed by Back.
             if (opened(home)) {
+                showHint(home, false);
                 OPENED.put(home, true);
                 watchBack(home);
             }
@@ -175,6 +178,7 @@ public final class TwoPane {
             } else {
                 showFolder(home, PANE_ID, intent, true);
             }
+            showHint(home, false);
             OPENED.put(home, true);
             setOpened(home, true);
             watchBack(home);
@@ -193,7 +197,7 @@ public final class TwoPane {
         if (!Boolean.TRUE.equals(OPENED.get(activity))) return false;
         try {
             closeStorage(activity);
-            showFolder(activity, PANE_ID, null, true);
+            rest(activity, true);
             OPENED.put(activity, false);
             setOpened(activity, false);
             unwatchBack(activity);
@@ -244,6 +248,95 @@ public final class TwoPane {
         }
     }
 
+    /**
+     * What the pane shows with nothing opened: Recents, or (with "Disable Recents") nothing but a hint, so Recents stays
+     * out of reach. Keeps what a rebuilt pane got back unless [replace].
+     */
+    private static void rest(Activity home, boolean replace) {
+        if (!recentsHidden()) {
+            showFolder(home, PANE_ID, null, replace);
+            return;
+        }
+        showHint(home, true);
+        if (!replace && paneFilled(home, PANE_ID)) return;
+        clearPane(home, PANE_ID);
+    }
+
+    private static final String HINT_TAG = "app.mapsvoice.two_panes.hint";
+
+    /** The empty pane's hint (with "Disable Recents"), under the fragments. */
+    private static void hint(Activity home, FrameLayout pane) {
+        if (!recentsHidden()) return;
+        try {
+            android.widget.TextView hint = new android.widget.TextView(home);
+            hint.setTag(HINT_TAG);
+            hint.setText("Open a folder or a category to see it here");
+            hint.setGravity(android.view.Gravity.CENTER);
+            hint.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16);
+            hint.setTextColor(BydSettings.color(home, "colorOnSurfaceVariant", android.R.attr.textColorSecondary));
+            int pad = Math.round(BydSettings.dp(home, 24));
+            hint.setPadding(pad, pad, pad, pad);
+            hint.setVisibility(View.GONE);
+            pane.addView(hint, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        } catch (Throwable t) {
+            Log.w(TAG, "could not add the hint", t);
+        }
+    }
+
+    private static void showHint(Activity home, boolean show) {
+        View pane = home.findViewById(PANE_ID);
+        View hint = pane == null ? null : pane.findViewWithTag(HINT_TAG);
+        if (hint != null) hint.setVisibility(show ? View.VISIBLE : View.GONE);
+    }
+
+    /** Turned on by "Disable Recents". */
+    private static boolean recentsHidden() {
+        return false;
+    }
+
+    /**
+     * Files' screens put their top bar (the home screen's search bar, a folder's toolbar and tabs) on a tinted strip,
+     * Material's AppBarLayout, laid out for a whole screen: in a half it is a rectangle cut off at the pane (or inset in
+     * the card). Made see-through, the bars sit on the page and on the card, as beside Files' own split. Files adds
+     * them later (and again for each folder), so they are looked for at each layout.
+     */
+    private static void flattenBars(View row) {
+        try {
+            row.getViewTreeObserver().addOnGlobalLayoutListener(() -> flattenIn(row));
+        } catch (Throwable t) {
+            Log.w(TAG, "could not flatten the top bars", t);
+        }
+    }
+
+    private static void flattenIn(View view) {
+        if (isA(view.getClass(), "com.google.android.material.appbar.AppBarLayout")) {
+            if (!(view.getBackground() instanceof FlatBackground)) {
+                view.setBackground(new FlatBackground());
+                view.setStateListAnimator(null);
+                view.setElevation(0);
+            }
+            return;
+        }
+        // Lists hold no top bar.
+        if (!(view instanceof ViewGroup) || isA(view.getClass(), "androidx.recyclerview.widget.RecyclerView")) return;
+        ViewGroup group = (ViewGroup) view;
+        for (int i = 0; i < group.getChildCount(); i++) flattenIn(group.getChildAt(i));
+    }
+
+    private static boolean isA(Class<?> type, String name) {
+        for (Class<?> c = type; c != null && c != View.class; c = c.getSuperclass()) {
+            if (c.getName().equals(name)) return true;
+        }
+        return false;
+    }
+
+    private static final class FlatBackground extends android.graphics.drawable.ColorDrawable {
+        FlatBackground() {
+            super(android.graphics.Color.TRANSPARENT);
+        }
+    }
+
     /** The pane as a card, as in Files' own split: rounded, on Files' surface color, apart from the home screen. */
     private static void card(Activity home, View pane, boolean left) {
         try {
@@ -257,6 +350,23 @@ public final class TwoPane {
             params.setMargins(left ? gap : gap / 2, gap / 2, left ? gap / 2 : gap, gap);
             pane.setLayoutParams(params);
             pane.setTag(params);
+            // Files draws behind the status and navigation bars: the card stays clear of them.
+            pane.setOnApplyWindowInsetsListener((view, insets) -> {
+                ViewGroup.LayoutParams current = view.getLayoutParams();
+                if (current instanceof ViewGroup.MarginLayoutParams) {
+                    ViewGroup.MarginLayoutParams margins = (ViewGroup.MarginLayoutParams) current;
+                    int top = gap / 2 + insets.getSystemWindowInsetTop();
+                    int bottom = gap + insets.getSystemWindowInsetBottom();
+                    if (margins.topMargin != top || margins.bottomMargin != bottom) {
+                        margins.topMargin = top;
+                        margins.bottomMargin = bottom;
+                        view.setLayoutParams(margins);
+                    }
+                }
+                // The folder screen inside is clear of them now too.
+                return insets.replaceSystemWindowInsets(
+                        insets.getSystemWindowInsetLeft(), 0, insets.getSystemWindowInsetRight(), 0);
+            });
         } catch (Throwable t) {
             Log.w(TAG, "could not round the pane", t);
         }
@@ -346,6 +456,16 @@ public final class TwoPane {
 
     /** The storage screen's parameters in [intent] (its folder). */
     private static Object storageParams(Intent intent) {
+        throw new UnsupportedOperationException("not patched");
+    }
+
+    /** Puts an empty fragment (no view) in the pane [paneId]. */
+    private static void clearPane(Activity home, int paneId) {
+        throw new UnsupportedOperationException("not patched");
+    }
+
+    /** Whether the pane [paneId] has a fragment (one given back to a rebuilt home screen). */
+    private static boolean paneFilled(Activity home, int paneId) {
         throw new UnsupportedOperationException("not patched");
     }
 

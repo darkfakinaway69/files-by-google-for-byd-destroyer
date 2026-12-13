@@ -33,7 +33,14 @@ Checked against Files by Google 1.13458.
 ## Disable Recents
 
 Browse adds its Recents row as a fragment ("QUICK_ACCESS_FRAGMENT") when it isn't there yet. The patch jumps past
-that, so neither of Recents' designs is added. Off by default. Checked against Files by Google 1.13458.
+that, so neither of Recents' designs is added. With Two panes, the folder pane then rests empty (with a hint)
+instead of showing Recents. Off by default. Checked against Files by Google 1.13458.
+
+## Disable Quick Share
+
+Files asks one check (is this a Samsung phone, which has its own Quick Share?) before it shows any of Quick Share:
+the Receive button on the home screen and the "Quick Share" entries of the storage screen's menus. The patch makes
+that check always say no, as on a Samsung phone. Off by default. Checked against Files by Google 1.13458.
 
 ## Disable Safe folder
 
@@ -78,7 +85,7 @@ screen at a time. This patch builds the same layout inside the home screen itsel
   first). Each half is laid out for half the width (`display/ActivityContext`).
 - A category (Downloads, Images, Documents, ...) and Internal storage or Other storage open in the pane instead of a
   screen of their own, with their subfolders and breadcrumbs. Back, or the pane's back arrow, goes up one folder,
-  then brings Recents back; Back again leaves Files as usual. The pane is a rounded card, as in Files' own split.
+  then brings Recents back (with Disable Recents: an empty pane with a hint); Back again leaves Files as usual. The pane is a rounded card, as in Files' own split.
 - **Settings › Morphe BYD Settings › Two panes**: folders on the right (default) or on the left (the same two panes,
   mirrored), or Off (Files restarts). The row is listed on Android 12 and older only.
 - The patch writes the extension's `twopane/TwoPane` helpers with the calls Files' folder and storage screens make
@@ -107,7 +114,7 @@ updates `patches-bundle.json` on `dev`, so only Morphe Manager with prereleases 
 ## Code layout (developer)
 
 Patches: `patches/src/main/kotlin/app/mapsvoice/patches/`: `files/` (MicroG-RE support, USB drives, Disable Recents,
-Disable Safe folder, Display size, Two panes; `FilesActivityContext.kt`: the activities' context, shared by
+Disable Quick Share, Disable Safe folder, Display size, Two panes; `FilesActivityContext.kt`: the activities' context, shared by
 Display size and Two panes; `GmsCoreNames.kt`: Play services' names for MicroG-RE support), `settings/` (the
 Morphe BYD Settings row) and `patchlog/` (Patch log). The code they add to Files:
 `extensions/extension/src/main/java/app/mapsvoice/extension/`: `FilesHide` (Disable Safe folder's menus), `FilesUsb`

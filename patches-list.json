@@ -1,10 +1,41 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.1.0-dev.1",
+  "version": "1.1.0-dev.2",
   "patches": [
     {
+      "name": "Disable Quick Share",
+      "description": "Removes Quick Share from Files by Google: the Receive button on the home screen and the \"Quick Share\" entries in the folders' menus, as Files does on Samsung phones.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.nbu.files",
+          "name": "Files by Google",
+          "description": "Only Files by Google 1.13458.1032388827.0-release (arm64-v8a, Android 10+) is supported. Download it here: https://www.apkmirror.com/apk/google-inc/files-go/files-by-google-1-13458-1032388827-0-release-release/files-by-google-1-13458-1032388827-0-release-13-android-apk-download/",
+          "apkFileType": "APK_REQUIRED",
+          "appIconColor": "#1A73E8",
+          "signatures": [
+            "207af9a133a630c4246a06c79c09946a70840f4702ee5baa53f3791b537b0f14"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.13458.1032388827.0-release",
+              "versionCodes": {
+                "ARM64_V8A": 2121403
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": "The only supported version. Download: https://www.apkmirror.com/apk/google-inc/files-go/files-by-google-1-13458-1032388827-0-release-release/files-by-google-1-13458-1032388827-0-release-13-android-apk-download/"
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Disable Recents",
-      "description": "Removes the Recents row (recently added and opened files) from the Browse screen of Files by Google.",
+      "description": "Removes the Recents row (recently added and opened files) from the Browse screen of Files by Google (and from the folder pane of Two panes).",
       "default": false,
       "category": null,
       "compatiblePackages": [

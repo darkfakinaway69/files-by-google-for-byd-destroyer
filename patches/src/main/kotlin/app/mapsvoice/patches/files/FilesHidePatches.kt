@@ -30,12 +30,22 @@ import com.android.tools.smali.dexlib2.iface.reference.StringReference
 // Two patches that take features off Files by Google's screens (1.13458 names in brackets).
 
 private const val FILES_HIDE = "Lapp/mapsvoice/extension/FilesHide;"
+private const val TWO_PANE_CLASS = "Lapp/mapsvoice/extension/twopane/TwoPane;"
 
 /** Browse's screen (ikl.M): adds its parts as fragments by tag, Recents ("QUICK_ACCESS_FRAGMENT") among them. */
 internal object BrowseScreenFingerprint : Fingerprint(
     filters = listOf(
         string("QUICK_ACCESS_FRAGMENT"),
         string("CATEGORIES_FRAGMENT_TAG"),
+    ),
+)
+
+/** Whether Files offers Quick Share (kwx.a): off on Samsung phones, which have their own. */
+internal object QuickShareFingerprint : Fingerprint(
+    returnType = "Z",
+    parameters = listOf(),
+    filters = listOf(
+        string("SAMSUNG"),
     ),
 )
 
@@ -49,12 +59,17 @@ internal object BrowseSettingsFingerprint : Fingerprint(
 
 val filesDisableRecentsPatch = patch(
     name = "Disable Recents",
-    description = "Removes the Recents row (recently added and opened files) from the Browse screen of Files by Google.",
+    description = "Removes the Recents row (recently added and opened files) from the Browse screen of Files by Google " +
+        "(and from the folder pane of Two panes).",
     default = false,
 ) {
     compatibleWith(COMPATIBILITY_FILES)
+    extendWith("extensions/extension.mpe")
 
     execute {
+        // Two panes (if chosen too) then opens Internal storage in its pane instead of Recents.
+        mutableClassDefBy(TWO_PANE_CLASS).methods.single { it.name == "recentsHidden" }
+            .addInstructions(0, "const/4 v0, 0x1\nreturn v0")
         // Browse adds Recents only when the fragment manager doesn't have it yet:
         //   const-string vT, "QUICK_ACCESS_FRAGMENT" ... findFragmentByTag(vT) -> vF; if-nez vF, :added
         // A jump straight to :added leaves it out (both of its designs).
@@ -81,6 +96,21 @@ val filesDisableRecentsPatch = patch(
             "goto :added",
             ExternalLabel("added", method.getInstruction(added)),
         )
+    }
+}
+
+@Suppress("unused")
+val filesDisableQuickSharePatch = patch(
+    name = "Disable Quick Share",
+    description = "Removes Quick Share from Files by Google: the Receive button on the home screen and the " +
+        "\"Quick Share\" entries in the folders' menus, as Files does on Samsung phones.",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_FILES)
+
+    execute {
+        // Files asks this one check before every Quick Share button and menu entry (false on Samsung phones).
+        QuickShareFingerprint.method.addInstructions(0, "const/4 v0, 0x0\nreturn v0")
     }
 }
 

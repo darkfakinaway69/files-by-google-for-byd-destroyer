@@ -227,6 +227,39 @@ private fun writeShowFolder(): Shared {
         )
     }
     twoPane.methods.add(method)
+    writeStub(
+        "paneFilled", 3,
+        """
+            check-cast p0, $declaring
+            invoke-virtual { p0 }, $declaring->${getFragmentManager.name}()$fragmentManager
+            move-result-object v0
+            invoke-virtual { v0, p1 }, ${find.smali()}
+            move-result-object v0
+            if-eqz v0, :empty
+            const/4 v0, 0x1
+            return v0
+            :empty
+            const/4 v0, 0x0
+            return v0
+        """,
+    )
+    val fragmentBase = replace.params()[1]
+    writeStub(
+        "clearPane", 6,
+        """
+            check-cast p0, $declaring
+            invoke-virtual { p0 }, $declaring->${getFragmentManager.name}()$fragmentManager
+            move-result-object v0
+            new-instance v1, $transactionType
+            invoke-direct { v1, v0 }, ${transactionInit.smali()}
+            new-instance v2, $fragmentBase
+            invoke-direct { v2 }, $fragmentBase-><init>()V
+            const/4 v3, 0x0
+            invoke-virtual { v1, p1, v2, v3 }, ${replace.smali()}
+            invoke-virtual { v1 }, ${commit.smali()}
+            return-void
+        """,
+    )
     logger.info("Two panes: showFolder with $fragmentType ($folderType) in $declaring's ${getFragmentManager.name}()")
     return Shared(declaring, getFragmentManager.name, fragmentManager, transactionType, transactionInit, replace, registry, parse)
 }
