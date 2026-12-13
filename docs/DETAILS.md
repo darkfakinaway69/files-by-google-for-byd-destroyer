@@ -1,0 +1,71 @@
+# Details
+
+Why each patch is needed, how it works, and its limits. For installing and using the patches, see the
+[README](../README.md).
+
+## MicroG-RE support
+
+Files by Google stops at start-up without Google Play services. This patch points it at MicroG-RE
+(`app.revanced.android.gms`) instead. The app keeps its own name, so the patched app replaces the original.
+
+## USB drives
+
+Files by Google only lists USB drives on Android 12 and newer, and on older Android also leaves them out of the SD
+card entry. This patch removes that Android 12 check; when Files still finds no USB drive, it falls back to the
+system's mounts.
+
+On Android 10 Files opens the drive through the system's folder access (`content://` links). Files gives such a link
+a real path (the storage's root folder plus the part after `2C93-D70E:`) only for internal storage and the SD card, so
+files on the USB drive had none: installing an APK from the drive failed (the installer got a blank file name) and
+APK icons didn't load. The USB drive's documents now get the drive's root folder too, as SD card documents get theirs:
+reading, opening and installing go by path (Files has legacy storage access on Android 10), writing still goes
+through the folder access.
+
+Files also shows its "USB storage" entry only when Android's USB device list has a mass storage device with a product
+name. On head units the drive is often behind the car's USB hub or listed without a name, so Files hid a drive it had
+found. Now, while a USB drive is mounted, that check returns the drive's name (its label) and the entry shows. The
+[Patch log](../README.md#patch-log) shows what the USB device list holds (`FilesUsb: USB devices`) and the entry
+(`FilesUsb: USB storage entry`).
+
+**Limits.** No eject button (only system apps can unmount a drive): eject it from the car's settings, or unplug it.
+Checked against Files by Google 1.13458.
+
+## Disable Recents
+
+Browse adds its Recents row as a fragment ("QUICK_ACCESS_FRAGMENT") when it isn't there yet. The patch jumps past
+that, so neither of Recents' designs is added. Off by default. Checked against Files by Google 1.13458.
+
+## Disable Safe folder
+
+- **Browse**: Collections builds its list (Favorites, Safe folder) when Browse opens and again each time Files has
+  loaded which collections are shown. The patch finds the Safe folder card's getter where the list is first built and
+  drops every add of that card, in both places, keeping the rest of that code as it is.
+- **Settings**: the "Safe folder" row in the Browse section is no longer added.
+- **Menus**: every menu inflate and every `MenuItem.setVisible` in Files goes through the extension (`FilesHide`),
+  which keeps "Move to Safe folder", "Move out of Safe folder" and "Show/Hide Safe folder" hidden. Files' own menu
+  classes (AndroidX's, inside the app) check too: its menu inflater hides those entries in every menu it inflates
+  (toolbars, popup menus, action modes), and its menu items' `setVisible` never shows them.
+
+Files already in Safe folder are not touched or deleted, but there is no way to open Safe folder any more: move them
+out first. Off by default. Checked against Files by Google 1.13458.
+
+## Patch log
+
+While on, it records everything the app writes to Android's log (including the patches' own messages and crashes)
+into the app's storage, up to about 4 MB (the oldest part is dropped). Nothing is recorded while it is off.
+
+## Releasing (developer)
+
+Raise `version` in `gradle.properties` and push: GitHub builds and publishes the release, and Morphe Manager offers
+the update.
+
+
+## Code layout (developer)
+
+Patches: `patches/src/main/kotlin/app/mapsvoice/patches/`: `files/` (MicroG-RE support, USB drives, Disable Recents,
+Disable Safe folder; `GmsCoreNames.kt`: Play services' names for MicroG-RE support) and `patchlog/` (Patch log). The
+code they add to Files: `extensions/extension/src/main/java/app/mapsvoice/extension/`: `FilesHide` (Disable Safe
+folder's menus), `FilesUsb` (USB drives) and `patchlog/` (Patch log).
+
+These patches came from [byd-app-morphe-patches](https://github.com/darkfakinaway69/byd-app-morphe-patches) (up to its
+1.16.34), which keeps the Maps, YouTube Music and Spotify patches.
