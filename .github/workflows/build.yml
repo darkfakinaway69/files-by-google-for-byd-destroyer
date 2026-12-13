@@ -1,11 +1,13 @@
 # Builds the patch bundle and publishes it as a GitHub release.
 # The release version is `version` in gradle.properties: raise it to publish an update Morphe Manager notices.
 # Building the same version again replaces that release's files.
+# main: stable releases. dev: betas (versions like 1.1.0-dev.1), published as GitHub prereleases with their own
+# patches-bundle.json on dev, as in Morphe's patches template: Morphe Manager offers them with prereleases turned on.
 name: Build and release
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
     paths-ignore: ["**.md", "patches-bundle.json", "patches-list.json"]
   pull_request:
     paths-ignore: ["**.md", "patches-bundle.json", "patches-list.json"]
@@ -54,6 +56,8 @@ jobs:
         run: |
           version=$(sed -n 's/^version *= *//p' gradle.properties | tr -d '[:space:]')
           tag="v$version"
+          branch="${GITHUB_REF_NAME}"
+          if [ "$branch" = "dev" ]; then kind="--prerelease"; else kind="--latest"; fi
           mpp="patches/build/libs/patches-$version.mpp"
           test -f "$mpp"
           url="https://github.com/${GITHUB_REPOSITORY}"
@@ -61,7 +65,7 @@ jobs:
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "$mpp" --clobber
           else
-            gh release create "$tag" "$mpp" --title "$tag" --notes "$notes" --latest
+            gh release create "$tag" "$mpp" --title "$tag" --notes "$notes" --target "$branch" $kind
           fi
 
           # The file Morphe Manager reads to find the newest bundle.
@@ -84,7 +88,7 @@ jobs:
           git add patches-bundle.json patches-list.json
           if ! git diff --cached --quiet; then
             git commit -m "Publish $tag [skip ci]"
-            # main may have moved on while this ran (for example a README edit on GitHub).
-            git pull --rebase origin main
-            git push origin HEAD:main
+            # The branch may have moved on while this ran (for example a README edit on GitHub).
+            git pull --rebase origin "$branch"
+            git push origin "HEAD:$branch"
           fi

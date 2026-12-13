@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.0",
+  "version": "1.1.0-dev.1",
   "patches": [
     {
       "name": "Disable Recents",
@@ -129,6 +129,37 @@
     {
       "name": "Patch log",
       "description": "For the developer only: don't select it unless the developer asks you to. Adds a \"log\" icon for the app. From it you can turn on a log of what the app and its patches do (and crashes), view it, and save it to the Download folder to check problems.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.nbu.files",
+          "name": "Files by Google",
+          "description": "Only Files by Google 1.13458.1032388827.0-release (arm64-v8a, Android 10+) is supported. Download it here: https://www.apkmirror.com/apk/google-inc/files-go/files-by-google-1-13458-1032388827-0-release-release/files-by-google-1-13458-1032388827-0-release-13-android-apk-download/",
+          "apkFileType": "APK_REQUIRED",
+          "appIconColor": "#1A73E8",
+          "signatures": [
+            "207af9a133a630c4246a06c79c09946a70840f4702ee5baa53f3791b537b0f14"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.13458.1032388827.0-release",
+              "versionCodes": {
+                "ARM64_V8A": 2121403
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": "The only supported version. Download: https://www.apkmirror.com/apk/google-inc/files-go/files-by-google-1-13458-1032388827-0-release-release/files-by-google-1-13458-1032388827-0-release-13-android-apk-download/"
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Two panes",
+      "description": "On Android 12 and older, shows Files' wide-screen layout (home beside a folder) that newer Android versions get: folders on the right or the left, in Settings › Morphe BYD Settings › Two panes.",
       "default": true,
       "category": null,
       "compatiblePackages": [

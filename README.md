@@ -14,6 +14,8 @@ cars without Google services.
 4. Patch Files by Google with **MicroG-RE support** and **USB drives**, plus any optional patch you want.
 5. Patch settings are in Files: **Settings → Morphe BYD Settings** (just above About).
 
+**Betas** (new patches to try first): turn on prereleases for this source in Morphe Manager. Betas may have bugs.
+
 ## Patches
 
 | Patch | What it does |
@@ -23,6 +25,7 @@ cars without Google services.
 | Disable Recents | Optional. Removes the Recents row from the Browse screen. |
 | Disable Safe folder | Optional. Removes Safe folder from Browse, Settings and the menus. Files already in it stay there: move them out first. |
 | Display size | Makes Files' text and buttons larger or smaller, for Files only: **Settings → Morphe BYD Settings → Display size**. |
+| Two panes | **Beta.** Android 12 and older: Files' wide-screen layout, home beside a folder, on wide screens. Folders on the right or the left: **Settings → Morphe BYD Settings → Two panes**. |
 | Patch log | **For the developer only: don't select it** unless asked. Adds a "Files log" icon to record a log. |
 
 How each patch works and its limits: [docs/DETAILS.md](docs/DETAILS.md).

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0-dev.1 (beta)
+
+A beta, from the `dev` branch: Morphe Manager offers it only with prereleases turned on for this source.
+
+- New patch: **Two panes**. On Android 12 and older (the head units' Android 10), Files' wide-screen layout that newer
+  Android versions get: the home screen beside a folder, with categories, Internal storage and Other storage
+  opening in the folder pane (a rounded card, as in Files' own split). Folders on the
+  right or the left, or Off: Settings › Morphe BYD Settings › Two panes.
+
 ## 1.0.0
 
 A fresh start under the new name, **Files by Google for BYD Destroyer**. Earlier versions (1.0.0 and 1.0.1, from

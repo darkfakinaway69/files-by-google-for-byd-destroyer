@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Typeface;
@@ -28,6 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import app.mapsvoice.extension.display.DisplaySize;
+import app.mapsvoice.extension.twopane.TwoPane;
 
 /**
  * "Morphe BYD Settings": the one row this bundle adds to Files' Settings (Other, above About), named as in the Maps
@@ -201,7 +203,7 @@ public final class BydSettings {
     }
 
     /** A color of Files' theme (its Material attribute by name, else the Android one). */
-    private static int color(Context context, String name, int fallback) {
+    public static int color(Context context, String name, int fallback) {
         TypedValue value = new TypedValue();
         int attr = context.getResources().getIdentifier(name, "attr", context.getPackageName());
         if (attr == 0 || !context.getTheme().resolveAttribute(attr, value, true)) {
@@ -213,8 +215,36 @@ public final class BydSettings {
         return value.data;
     }
 
-    private static float dp(Context context, int dp) {
+    public static float dp(Context context, int dp) {
         return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, context.getResources().getDisplayMetrics());
+    }
+
+    /** Asks to restart Files for a new choice: on Restart, [save] stores it and Files starts again. */
+    public static void confirmRestart(Activity host, String title, String message, Runnable save) {
+        show(host, builder(host)
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton("Restart", (dialog, which) -> {
+                    save.run();
+                    restart(host);
+                })
+                .setNegativeButton(android.R.string.cancel, null));
+    }
+
+    /**
+     * Starts Files again from its own activity, while Files is still in front (Android 14 and later block a relaunch
+     * scheduled from the background), then ends this process so the new one reads the new choice.
+     */
+    private static void restart(Activity host) {
+        try {
+            Intent launch = host.getPackageManager().getLaunchIntentForPackage(host.getPackageName());
+            if (launch != null && launch.getComponent() != null) {
+                host.startActivity(Intent.makeRestartActivityTask(launch.getComponent()));
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "could not start Files again", t);
+        }
+        Runtime.getRuntime().exit(0);
     }
 
     /** A title with a smaller, dimmer summary line under it. */
@@ -252,6 +282,15 @@ public final class BydSettings {
 
             void open(Activity host) {
                 DisplaySize.choose(host);
+            }
+        });
+        if (TwoPane.patched() && TwoPane.supported()) list.add(new Entry(TwoPane.TITLE) {
+            String summary(Context c) {
+                return TwoPane.summary(c);
+            }
+
+            void open(Activity host) {
+                TwoPane.choose(host);
             }
         });
         return list;

@@ -2,10 +2,6 @@ package app.mapsvoice.extension.display;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.ContextWrapper;
-import android.content.Intent;
-import android.content.SharedPreferences;
-import android.content.res.AssetManager;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.util.Log;
@@ -18,8 +14,8 @@ import app.mapsvoice.extension.settings.BydSettings;
  * (google-maps-automotive-for-byd-destroyer, based on fangkampanat's UI density).
  * <p>
  * The choice is a scale of the system's density (75% to 150%), kept in Files' preferences and applied when Files'
- * Application and its activities attach their base context, so a new choice applies after Files restarts. With
- * nothing chosen Files keeps the system's size.
+ * Application and its activities attach their base context (the activities through {@link ActivityContext}), so a
+ * new choice applies after Files restarts. With nothing chosen Files keeps the system's size.
  * <p>
  * Chosen in Settings › Morphe BYD Settings › Display size.
  */
@@ -35,6 +31,11 @@ public final class DisplaySize {
     private static boolean logged;
 
     private DisplaySize() {
+    }
+
+    /** Turned on by the patch (Morphe BYD Settings lists it, and the activities use it). */
+    public static boolean patched() {
+        return false;
     }
 
     /** The chosen scale in percent; 100 when nothing (or something unknown) is stored. */
@@ -57,46 +58,43 @@ public final class DisplaySize {
         return Math.round(systemDpi() * percent / 100f);
     }
 
-    // Injection points.
+    /**
+     * The density an activity's context should use: the chosen one, or 0 to keep its own (nothing chosen, the patch
+     * not in this Files, or another display such as a launcher's virtual display, which keeps its owner's density).
+     */
+    static int activityDpi(Context base) {
+        if (!patched() || base == null || !onMainDisplay(base)) return 0;
+        return chosenDpi(base);
+    }
+
+    private static int chosenDpi(Context base) {
+        int percent = chosenPercent(base);
+        if (percent == 100) return 0;
+        int target = dpi(percent);
+        if (!logged) {
+            logged = true;
+            Log.i(TAG, "display size " + percent + "% = " + target + " dpi (system " + systemDpi() + " dpi)");
+        }
+        return target;
+    }
+
+    // Injection point.
 
     /** The start of Files' Application attachBaseContext. */
     public static Context wrap(Context base) {
-        return configured(base, true);
-    }
-
-    /**
-     * The start of attachBaseContext in the activities' shared base class (AppCompatActivity). The activity keeps its
-     * own context as its base and takes only the resources, assets and theme of the configured one.
-     */
-    public static Context wrapActivity(Context base) {
-        Context configured = configured(base, base == null || onMainDisplay(base));
-        if (configured == base || configured == null) return configured;
-        return new Configured(base, configured);
-    }
-
-    private static Context configured(Context base, boolean apply) {
-        if (base == null || !apply) return base;
+        if (base == null) return null;
         try {
-            int percent = chosenPercent(base);
-            if (percent == 100) return base;
-            int target = dpi(percent);
-            int now = base.getResources().getConfiguration().densityDpi;
-            if (now == target) return base;
-            Configuration override = new Configuration();
-            override.densityDpi = target;
-            Context wrapped = base.createConfigurationContext(override);
-            if (!logged) {
-                logged = true;
-                Log.i(TAG, "display size " + percent + "% = " + target + " dpi (system " + systemDpi() + " dpi)");
-            }
-            return wrapped;
+            int target = chosenDpi(base);
+            if (target == 0) return base;
+            Configuration now = base.getResources().getConfiguration();
+            if (now.densityDpi == target) return base;
+            return base.createConfigurationContext(ActivityContext.scaled(now, target));
         } catch (Throwable t) {
             Log.w(TAG, "could not apply the display size", t);
             return base;
         }
     }
 
-    /** Other displays (such as a launcher's virtual display) keep the density their owner set. */
     private static boolean onMainDisplay(Context base) {
         try {
             Display display = base.getDisplay();
@@ -107,37 +105,7 @@ public final class DisplaySize {
         }
     }
 
-    /** An activity's own context with the resources of the configured one. */
-    private static final class Configured extends ContextWrapper {
-        private final Context configured;
-
-        Configured(Context base, Context configured) {
-            super(base);
-            this.configured = configured;
-        }
-
-        @Override
-        public Resources getResources() {
-            return configured.getResources();
-        }
-
-        @Override
-        public AssetManager getAssets() {
-            return configured.getAssets();
-        }
-
-        @Override
-        public Resources.Theme getTheme() {
-            return configured.getTheme();
-        }
-    }
-
     // Morphe BYD Settings › Display size.
-
-    /** Turned on by the patch (Morphe BYD Settings lists it). */
-    public static boolean patched() {
-        return false;
-    }
 
     public static String summary(Context context) {
         return label(chosenPercent(context));
@@ -155,20 +123,12 @@ public final class DisplaySize {
                 .setTitle(TITLE)
                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
                     dialog.dismiss();
-                    if (CHOICES[which] != current) confirmRestart(host, CHOICES[which]);
-                })
-                .setNegativeButton(android.R.string.cancel, null));
-    }
-
-    private static void confirmRestart(Activity host, int percent) {
-        BydSettings.show(host, BydSettings.builder(host)
-                .setTitle(TITLE)
-                .setMessage("Files restarts to use " + label(percent) + ".")
-                .setPositiveButton("Restart", (dialog, which) -> {
+                    int percent = CHOICES[which];
+                    if (percent == current) return;
                     // commit, not apply: the process ends right after.
-                    host.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit()
-                            .putInt(KEY_PERCENT, percent).commit();
-                    restart(host);
+                    BydSettings.confirmRestart(host, TITLE, "Files restarts to use " + label(percent) + ".",
+                            () -> host.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit()
+                                    .putInt(KEY_PERCENT, percent).commit());
                 })
                 .setNegativeButton(android.R.string.cancel, null));
     }
@@ -177,21 +137,5 @@ public final class DisplaySize {
         String name = "Default";
         for (int i = 0; i < CHOICES.length; i++) if (CHOICES[i] == percent) name = NAMES[i];
         return name + " (" + percent + "%, " + dpi(percent) + " dpi)";
-    }
-
-    /**
-     * Starts Files again from its own activity, while Files is still in front (Android 14 and later block a relaunch
-     * scheduled from the background), then ends this process so the new one reads the new size.
-     */
-    private static void restart(Activity host) {
-        try {
-            Intent launch = host.getPackageManager().getLaunchIntentForPackage(host.getPackageName());
-            if (launch != null && launch.getComponent() != null) {
-                host.startActivity(Intent.makeRestartActivityTask(launch.getComponent()));
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "could not start Files again", t);
-        }
-        Runtime.getRuntime().exit(0);
     }
 }
