@@ -14,12 +14,12 @@ group = "app.mapsvoice"
 
 patches {
     about {
-        name = "BYD Files by Google Morphe patches"
+        name = "BYD Destroyer Files by Google Morphe patches"
         description = "Morphe patches for Files by Google on BYD head units"
-        source = "git@github.com:darkfakinaway69/byd-files-google-morphe-patches.git"
+        source = "git@github.com:darkfakinaway69/byd-destroyer-files-google-morphe.git"
         author = "darkfakinaway69"
-        contact = "https://github.com/darkfakinaway69/byd-files-google-morphe-patches/issues"
-        website = "https://github.com/darkfakinaway69/byd-files-google-morphe-patches"
+        contact = "https://github.com/darkfakinaway69/byd-destroyer-files-google-morphe/issues"
+        website = "https://github.com/darkfakinaway69/byd-destroyer-files-google-morphe"
         license = "GPLv3"
     }
 }

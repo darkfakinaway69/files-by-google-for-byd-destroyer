@@ -1,4 +1,4 @@
-# BYD Files by Google Morphe patches
+# BYD Destroyer Files by Google Morphe patches
 
 [Morphe](https://morphe.software) patches for **Files by Google** on **BYD head units** (DiLink, Android 10), made for
 cars without Google services.
@@ -24,7 +24,7 @@ How each patch works: [docs/DETAILS.md](docs/DETAILS.md).
 1. Install **MicroG-RE** ([MorpheApp/MicroG-RE](https://github.com/MorpheApp/MicroG-RE)).
 2. Download **Files by Google 1.13458.1032388827.0-release** (arm64-v8a) [from APKMirror](https://www.apkmirror.com/apk/google-inc/files-go/files-by-google-1-13458-1032388827-0-release-release/files-by-google-1-13458-1032388827-0-release-android-apk-download/). It's the only version
    the patches support; Morphe Manager offers no other.
-3. In Morphe Manager, add this patch source: `https://github.com/darkfakinaway69/byd-files-google-morphe-patches`
+3. In Morphe Manager, add this patch source: `https://github.com/darkfakinaway69/byd-destroyer-files-google-morphe`
 4. Patch Files by Google with **MicroG-RE support** and **USB drives**. **Disable Recents** and **Disable Safe folder**
    are optional: select them if you want them.
 
@@ -49,7 +49,7 @@ to **View**, **Save** or **Share** the log. Turn it off when done.
 ## Other apps
 
 The Google Maps Automotive, YouTube Music and Spotify patches are in
-[byd-app-morphe-patches](https://github.com/darkfakinaway69/byd-app-morphe-patches).
+[byd-destroyer-google-maps-music-morphe](https://github.com/darkfakinaway69/byd-destroyer-google-maps-music-morphe).
 
 ## License
 

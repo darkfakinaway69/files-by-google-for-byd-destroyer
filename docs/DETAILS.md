@@ -67,5 +67,5 @@ Disable Safe folder; `GmsCoreNames.kt`: Play services' names for MicroG-RE suppo
 code they add to Files: `extensions/extension/src/main/java/app/mapsvoice/extension/`: `FilesHide` (Disable Safe
 folder's menus), `FilesUsb` (USB drives) and `patchlog/` (Patch log).
 
-These patches came from [byd-app-morphe-patches](https://github.com/darkfakinaway69/byd-app-morphe-patches) (up to its
+These patches came from [byd-destroyer-google-maps-music-morphe](https://github.com/darkfakinaway69/byd-destroyer-google-maps-music-morphe) (up to its
 1.16.34), which keeps the Maps, YouTube Music and Spotify patches.
