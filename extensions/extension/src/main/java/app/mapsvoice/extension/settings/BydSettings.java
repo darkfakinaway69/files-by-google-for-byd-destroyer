@@ -137,13 +137,14 @@ public final class BydSettings {
      */
     public static AlertDialog show(Activity host, AlertDialog.Builder builder) {
         AlertDialog dialog = builder.create();
-        dialog.setOnShowListener(shown -> {
-            try {
-                express(host, dialog);
-            } catch (Throwable t) {
-                Log.w(TAG, "could not style the dialog", t);
-            }
-        });
+        // Its views are built first and styled before it shows: styled once shown, its first frame is Android's
+        // own square dialog.
+        try {
+            dialog.create();
+            express(host, dialog);
+        } catch (Throwable t) {
+            Log.w(TAG, "could not style the dialog", t);
+        }
         dialog.show();
         return dialog;
     }
