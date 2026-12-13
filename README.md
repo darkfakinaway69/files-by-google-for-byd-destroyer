@@ -3,6 +3,8 @@
 [Morphe](https://morphe.software) patches for **Files by Google** on **BYD head units** (DiLink, Android 10), made for
 cars without Google services.
 
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/darkfakinaway69)
+
 ## Install
 
 1. Install [MicroG-RE](https://github.com/MorpheApp/MicroG-RE).
