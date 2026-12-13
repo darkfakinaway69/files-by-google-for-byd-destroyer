@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0-dev.3 (beta)
+
+- Morphe BYD Settings dialogs open in their rounded look straight away, without a square frame first.
+
 ## 1.1.0-dev.2 (beta)
 
 - New patch: **Disable Quick Share** (optional). Removes Quick Share from Files: the Receive button on the home
