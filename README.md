@@ -14,18 +14,19 @@ cars without Google services.
 4. Patch Files by Google with **MicroG-RE support** and **USB drives**, plus any optional patch you want.
 5. Patch settings are in Files: **Settings → Morphe BYD Settings** (just above About).
 
-**Betas** (new patches to try first): turn on prereleases for this source in Morphe Manager. Betas may have bugs.
+**Betas** (new patches to try first, now **Two panes**): turn on prereleases for this source in Morphe Manager.
+Betas may have bugs: report them with a [Patch log](#patch-log).
 
 ## Patches
 
 | Patch | What it does |
 |---|---|
 | MicroG-RE support | Runs Files without Google Play services, using MicroG-RE. Replaces the original app (uninstall it first if Android refuses). |
-| USB drives | Shows USB drives under **USB storage**: install APKs and copy files from them. Files asks once for access to the drive. To eject, use the car's settings or unplug it. |
+| USB drives | Files only shows USB drives on Android 12 and newer: this makes them show on the head unit's Android 10, under **USB storage**, so you can install APKs and copy files from them. Files asks once for access to the drive. To eject, use the car's settings or unplug it. |
 | Disable Recents | Optional. Removes the Recents row from the Browse screen. |
 | Disable Safe folder | Optional. Removes Safe folder from Browse, Settings and the menus. Files already in it stay there: move them out first. |
 | Display size | Makes Files' text and buttons larger or smaller, for Files only: **Settings → Morphe BYD Settings → Display size**. |
-| Two panes | **Beta.** Android 12 and older: Files' wide-screen layout, home beside a folder, on wide screens. Folders on the right or the left: **Settings → Morphe BYD Settings → Two panes**. |
+| Two panes | **Beta.** Files only shows its wide-screen layout (home beside a folder) on Android 12L and newer: this brings it to Android 12 and older. Categories, Internal storage and Other storage open in the folder pane. Folders on the right or the left, or off: **Settings → Morphe BYD Settings → Two panes**. |
 | Patch log | **For the developer only: don't select it** unless asked. Adds a "Files log" icon to record a log. |
 
 How each patch works and its limits: [docs/DETAILS.md](docs/DETAILS.md).
