@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.0.1
+## 1.1.0
 
-The 1.1.0 betas below, as a regular version.
+The 1.1.0 betas below, as a regular version (first published as 1.0.1, with the same patches).
 
 - New patch: **Two panes**. Files' wide-screen layout, the home screen beside a folder, on Android 12 and older.
   Folders on the right or the left, or Off: Settings › Morphe BYD Settings › Two panes.
