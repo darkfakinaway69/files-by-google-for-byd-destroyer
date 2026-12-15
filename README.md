@@ -14,7 +14,7 @@ cars without Google services.
 4. Patch Files by Google with **MicroG-RE support** and **USB drives**, plus any optional patch you want.
 5. Patch settings are in Files: **Settings → Morphe BYD Settings** (just above About).
 
-**Betas** (new patches to try first, now **Two panes**): turn on prereleases for this source in Morphe Manager.
+**Betas** (new patches to try first, when there are any): turn on prereleases for this source in Morphe Manager.
 Betas may have bugs: report them with a [Patch log](#patch-log).
 
 ## Patches
@@ -27,7 +27,7 @@ Betas may have bugs: report them with a [Patch log](#patch-log).
 | Disable Quick Share | Optional. Removes Quick Share: the Receive button on the home screen and the Quick Share entries in the folders' menus. |
 | Disable Safe folder | Optional. Removes Safe folder from Browse, Settings and the menus. Files already in it stay there: move them out first. |
 | Display size | Makes Files' text and buttons larger or smaller, for Files only: **Settings → Morphe BYD Settings → Display size**. |
-| Two panes | **Beta.** Files only shows its wide-screen layout (home beside a folder) on Android 12L and newer: this brings it to Android 12 and older. Categories, Internal storage and Other storage open in the folder pane. Folders on the right or the left, or off: **Settings → Morphe BYD Settings → Two panes**. |
+| Two panes | Files only shows its wide-screen layout (home beside a folder) on Android 12L and newer: this brings it to Android 12 and older. Categories, Internal storage and Other storage open in the folder pane. Folders on the right or the left, or off: **Settings → Morphe BYD Settings → Two panes**. |
 | Patch log | **For the developer only: don't select it** unless asked. Adds a "Files log" icon to record a log. |
 
 How each patch works and its limits: [docs/DETAILS.md](docs/DETAILS.md).

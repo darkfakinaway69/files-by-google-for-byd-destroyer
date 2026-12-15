@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1
+
+The 1.1.0 betas below, as a regular version.
+
+- New patch: **Two panes**. Files' wide-screen layout, the home screen beside a folder, on Android 12 and older.
+  Folders on the right or the left, or Off: Settings › Morphe BYD Settings › Two panes.
+- New patch: **Disable Quick Share** (optional). Removes the Receive button and the Quick Share menu entries.
+- Morphe BYD Settings dialogs open in their rounded look straight away.
+
 ## 1.1.0-dev.3 (beta)
 
 - Morphe BYD Settings dialogs open in their rounded look straight away, without a square frame first.
