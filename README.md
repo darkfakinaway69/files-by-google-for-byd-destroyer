@@ -12,7 +12,7 @@ cars without Google services.
    [from APKMirror](https://www.apkmirror.com/apk/google-inc/files-go/files-by-google-1-13458-1032388827-0-release-release/files-by-google-1-13458-1032388827-0-release-13-android-apk-download/).
 3. In Morphe Manager, add this patch source: `https://github.com/darkfakinaway69/files-by-google-for-byd-destroyer`
 4. Patch Files by Google with **MicroG-RE support** and **USB drives**, plus any optional patch you want.
-5. Patch settings are in Files: **Settings → Morphe BYD Settings** (just above About).
+5. Patch settings are in Files: **Settings → BYD Settings** (just above About).
 
 **Betas** (new patches to try first, when there are any): turn on prereleases for this source in Morphe Manager.
 Betas may have bugs: report them with a [Patch log](#patch-log).
@@ -26,8 +26,8 @@ Betas may have bugs: report them with a [Patch log](#patch-log).
 | Disable Recents | Optional. Removes the Recents row from the Browse screen (and from the Two panes folder pane). |
 | Disable Quick Share | Optional. Removes Quick Share: the Receive button on the home screen and the Quick Share entries in the folders' menus. |
 | Disable Safe folder | Optional. Removes Safe folder from Browse, Settings and the menus. Files already in it stay there: move them out first. |
-| Display size | Makes Files' text and buttons larger or smaller, for Files only: **Settings → Morphe BYD Settings → Display size**. |
-| Two panes | Files only shows its wide-screen layout (home beside a folder) on Android 12L and newer: this brings it to Android 12 and older. Categories, Internal storage and Other storage open in the folder pane. Folders on the right or the left, or off: **Settings → Morphe BYD Settings → Two panes**. |
+| Display size | Makes Files' text and buttons larger or smaller, for Files only: **Settings → BYD Settings → Display size**. |
+| Two panes | Files only shows its wide-screen layout (home beside a folder) on Android 12L and newer: this brings it to Android 12 and older. Categories, Internal storage and Other storage open in the folder pane. Folders on the right or the left, or off: **Settings → BYD Settings → Two panes**. |
 | Patch log | **For the developer only: don't select it** unless asked. Adds a "Files log" icon to record a log. |
 
 How each patch works and its limits: [docs/DETAILS.md](docs/DETAILS.md).

@@ -59,13 +59,13 @@ out first. Off by default. Checked against Files by Google 1.13458.
 ## Display size
 
 Ported from the Maps patch of the same name (based on fangkampanat's UI density). Files gets its own display density,
-for Files only: other apps and the system keep theirs. **Settings › Morphe BYD Settings › Display size**: from 75% to
+for Files only: other apps and the system keep theirs. **Settings › BYD Settings › Display size**: from 75% to
 150% of the system's size (Files restarts). With nothing chosen, Files keeps the system's size.
 
 - **Density**: Files' Application and the activities' shared base class (AppCompatActivity, so every screen) pass
   their context through the extension (`display/DisplaySize`, `display/ActivityContext`) as they start, which applies
   the chosen density.
-- **Morphe BYD Settings**: one row in Files' Settings (Other, above About) for this bundle's patches with settings,
+- **BYD Settings**: one row in Files' Settings (Other, above About) for this bundle's patches with settings,
   named as in the Google Maps Automotive patches. Files builds its Settings rows with AndroidX Preference, whose names
   are minified, so the patch builds the row with the same calls Files makes for its About row, found in Files' code.
   Its dialogs are framework dialogs in Files' Material 3 Expressive look: Files' Expressive dialog theme, its colors
@@ -86,7 +86,7 @@ screen at a time. This patch builds the same layout inside the home screen itsel
 - A category (Downloads, Images, Documents, ...) and Internal storage or Other storage open in the pane instead of a
   screen of their own, with their subfolders and breadcrumbs. Back, or the pane's back arrow, goes up one folder,
   then brings Recents back (with Disable Recents: an empty pane with a hint); Back again leaves Files as usual. The pane is a rounded card, as in Files' own split.
-- **Settings › Morphe BYD Settings › Two panes**: folders on the right (default) or on the left (the same two panes,
+- **Settings › BYD Settings › Two panes**: folders on the right (default) or on the left (the same two panes,
   mirrored), or Off (Files restarts). The row is listed on Android 12 and older only.
 - The patch writes the extension's `twopane/TwoPane` helpers with the calls Files' folder and storage screens make
   to show their fragments, found in Files' code. The storage screen's fragment asks its activity (by events up the
@@ -116,9 +116,9 @@ updates `patches-bundle.json` on `dev`, so only Morphe Manager with prereleases 
 Patches: `patches/src/main/kotlin/app/mapsvoice/patches/`: `files/` (MicroG-RE support, USB drives, Disable Recents,
 Disable Quick Share, Disable Safe folder, Display size, Two panes; `FilesActivityContext.kt`: the activities' context, shared by
 Display size and Two panes; `GmsCoreNames.kt`: Play services' names for MicroG-RE support), `settings/` (the
-Morphe BYD Settings row) and `patchlog/` (Patch log). The code they add to Files:
+BYD Settings row) and `patchlog/` (Patch log). The code they add to Files:
 `extensions/extension/src/main/java/app/mapsvoice/extension/`: `FilesHide` (Disable Safe folder's menus), `FilesUsb`
-(USB drives), `display/` (Display size, and the activities' context), `twopane/` (Two panes), `settings/` (Morphe BYD Settings) and `patchlog/` (Patch log).
+(USB drives), `display/` (Display size, and the activities' context), `twopane/` (Two panes), `settings/` (BYD Settings) and `patchlog/` (Patch log).
 
 These patches came from [google-maps-automotive-for-byd-destroyer](https://github.com/darkfakinaway69/google-maps-automotive-for-byd-destroyer) (up to its
 1.16.34), which keeps the Maps, YouTube Music and Spotify patches.

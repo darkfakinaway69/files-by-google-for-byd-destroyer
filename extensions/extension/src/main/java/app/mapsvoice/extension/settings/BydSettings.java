@@ -32,7 +32,7 @@ import app.mapsvoice.extension.display.DisplaySize;
 import app.mapsvoice.extension.twopane.TwoPane;
 
 /**
- * "Morphe BYD Settings": the one row this bundle adds to Files' Settings (Other, above About), named as in the Maps
+ * "BYD Settings": the one row this bundle adds to Files' Settings (Other, above About), named as in the Maps
  * bundle. It opens a list of this bundle's patches in this Files that have settings; each opens its own choice.
  * <p>
  * Files builds its Settings rows with AndroidX Preference, minified, so the patch builds the row with Files' own calls
@@ -43,7 +43,7 @@ import app.mapsvoice.extension.twopane.TwoPane;
  */
 @SuppressWarnings("unused")
 public final class BydSettings {
-    public static final String TITLE = "Morphe BYD Settings";
+    public static final String TITLE = "BYD Settings";
     private static final String TAG = "BydSettings";
     private static final String EXPRESSIVE_LIGHT = "ThemeOverlay.GoogleMaterial3Expressive.Light.Dialog.Alert.Framework";
     private static final String EXPRESSIVE_DARK = "ThemeOverlay.GoogleMaterial3Expressive.Dark.Dialog.Alert.Framework";

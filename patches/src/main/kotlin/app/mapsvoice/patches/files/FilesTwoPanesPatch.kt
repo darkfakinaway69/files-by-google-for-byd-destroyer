@@ -43,7 +43,7 @@ import java.util.logging.Logger
 //    startActivity (a folder goes to the pane), TwoPane.up at the start of onOptionsItemSelected (the pane's up arrow);
 //    AndroidX's Back fallback (of.z, where Back goes to Android when nothing
 //    else takes it) asks TwoPane.back first (the pane goes back to Recents).
-// 4. The choice: Settings › Morphe BYD Settings › Two panes (folders on the right, on the left, or off).
+// 4. The choice: Settings › BYD Settings › Two panes (folders on the right, on the left, or off).
 
 private const val TWO_PANE = "Lapp/mapsvoice/extension/twopane/TwoPane;"
 private const val HOME = "Lcom/google/android/apps/nbu/files/home/HomeActivity;"
@@ -67,7 +67,7 @@ internal object ActivityParamsFingerprint : Fingerprint(
 val filesTwoPanesPatch = patch(
     name = "Two panes",
     description = "On Android 12 and older, shows Files' wide-screen layout (home beside a folder) that newer Android " +
-        "versions get: folders on the right or the left, in Settings › Morphe BYD Settings › Two panes.",
+        "versions get: folders on the right or the left, in Settings › BYD Settings › Two panes.",
 ) {
     compatibleWith(COMPATIBILITY_FILES)
     extendWith("extensions/extension.mpe")

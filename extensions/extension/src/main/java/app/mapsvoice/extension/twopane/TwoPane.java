@@ -27,7 +27,7 @@ import app.mapsvoice.extension.settings.BydSettings;
  * {@link app.mapsvoice.extension.display.ActivityContext}). Back (or the folder's up arrow) at the top of the opened
  * folder brings the pane back to Recents (with "Disable Recents": to an empty pane with a hint).
  * <p>
- * Chosen in Settings › Morphe BYD Settings › Two panes (on Android 12 and older only).
+ * Chosen in Settings › BYD Settings › Two panes (on Android 12 and older only).
  */
 @SuppressWarnings("unused")
 public final class TwoPane {
@@ -67,7 +67,7 @@ public final class TwoPane {
     private TwoPane() {
     }
 
-    /** Turned on by the patch (Morphe BYD Settings lists it, and the home screen uses it). */
+    /** Turned on by the patch (BYD Settings lists it, and the home screen uses it). */
     public static boolean patched() {
         return false;
     }
@@ -559,7 +559,7 @@ public final class TwoPane {
         }
     }
 
-    // Morphe BYD Settings › Two panes.
+    // BYD Settings › Two panes.
 
     public static String summary(Context context) {
         return NAMES[index(side(context))];

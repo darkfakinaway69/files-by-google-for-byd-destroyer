@@ -17,7 +17,7 @@ import app.mapsvoice.extension.settings.BydSettings;
  * Application and its activities attach their base context (the activities through {@link ActivityContext}), so a
  * new choice applies after Files restarts. With nothing chosen Files keeps the system's size.
  * <p>
- * Chosen in Settings › Morphe BYD Settings › Display size.
+ * Chosen in Settings › BYD Settings › Display size.
  */
 @SuppressWarnings("unused")
 public final class DisplaySize {
@@ -33,7 +33,7 @@ public final class DisplaySize {
     private DisplaySize() {
     }
 
-    /** Turned on by the patch (Morphe BYD Settings lists it, and the activities use it). */
+    /** Turned on by the patch (BYD Settings lists it, and the activities use it). */
     public static boolean patched() {
         return false;
     }
@@ -105,7 +105,7 @@ public final class DisplaySize {
         }
     }
 
-    // Morphe BYD Settings › Display size.
+    // BYD Settings › Display size.
 
     public static String summary(Context context) {
         return label(chosenPercent(context));

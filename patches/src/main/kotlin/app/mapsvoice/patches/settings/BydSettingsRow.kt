@@ -28,7 +28,7 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 import java.util.logging.Logger
 
-// "Morphe BYD Settings" (named as in the Maps bundle): one row in Files' Settings, in Other above About, for all of
+// "BYD Settings" (named as in the Maps bundle): one row in Files' Settings, in Other above About, for all of
 // this bundle's Files patches with settings. Each such patch calls addToBydSettings with its settings class: that
 // turns the class's patched() on, so the list lists it, and the first one adds the row.
 //
@@ -37,7 +37,7 @@ import java.util.logging.Logger
 // About row, found here.
 
 private const val HUB = "Lapp/mapsvoice/extension/settings/BydSettings;"
-private const val HUB_TITLE = "Morphe BYD Settings"
+private const val HUB_TITLE = "BYD Settings"
 private const val PREFERENCE = "Landroidx/preference/Preference;"
 private const val CONTEXT = "Landroid/content/Context;"
 private const val CHAR_SEQUENCE = "Ljava/lang/CharSequence;"

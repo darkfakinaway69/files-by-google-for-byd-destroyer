@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+
+- The patch settings in Files are now called **BYD Settings** (Settings → BYD Settings, just above About), as in the
+  Google Maps Automotive patches.
+
 ## 1.1.0
 
 The 1.1.0 betas below, as a regular version (first published as 1.0.1, with the same patches).
