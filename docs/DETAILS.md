@@ -106,9 +106,7 @@ into the app's storage, up to about 4 MB (the oldest part is dropped). Nothing i
 ## Releasing (developer)
 
 Raise `version` in `gradle.properties` and push: GitHub builds and publishes the release, and Morphe Manager offers
-the update. Betas go to the `dev` branch with a version like `1.1.0-dev.1`: GitHub publishes them as prereleases and
-updates `patches-bundle.json` on `dev`, so only Morphe Manager with prereleases turned on offers them. Merge `dev` into
-`main` with a plain version (`1.1.0`) for the stable release.
+the update.
 
 
 ## Code layout (developer)

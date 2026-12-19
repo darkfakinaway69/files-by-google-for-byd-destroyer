@@ -14,9 +14,6 @@ cars without Google services.
 4. Patch Files by Google with **MicroG-RE support** and **USB drives**, plus any optional patch you want.
 5. Patch settings are in Files: **Settings → BYD Settings** (just above About).
 
-**Betas** (new patches to try first, when there are any): turn on prereleases for this source in Morphe Manager.
-Betas may have bugs: report them with a [Patch log](#patch-log).
-
 ## Patches
 
 | Patch | What it does |
