@@ -27,6 +27,11 @@ found. Now, while a USB drive is mounted, that check returns the drive's name (i
 [Patch log](../README.md#patch-log) shows what the USB device list holds (`FilesUsb: USB devices`) and the entry
 (`FilesUsb: USB storage entry`).
 
+On Android 10 Files needs folder access to the drive, given in Android's folder picker, and says "Access denied"
+without it (uninstalling Files also removes it). When there is no such access but the drive's folder can be read, Files
+now opens the drive by its path, as it does on Android 12 and newer. Changing files on the drive may then not work:
+Android 10 usually lets apps only read it. Otherwise the request goes to the system's own picker, not to another app's.
+
 **Limits.** No eject button (only system apps can unmount a drive): eject it from the car's settings, or unplug it.
 Checked against Files by Google 1.13458.
 
