@@ -110,7 +110,9 @@ public final class PatchLog {
             readLog(app, firstRun ? first : lastTime(current(app)));
             firstRun = false;
             if (reader != Thread.currentThread()) break;
-            pause = System.currentTimeMillis() - started > 60_000 ? 1_000 : Math.min(pause * 2, 60_000);
+            // Cut off after running for a while: again at once, so as to miss nothing; only a reader that fails
+            // right away waits longer each time.
+            pause = System.currentTimeMillis() - started > 2_000 ? 500 : Math.min(pause * 2, 10_000);
             try {
                 Thread.sleep(pause);
             } catch (InterruptedException stop) {
