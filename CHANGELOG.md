@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.4-dev.1 (beta)
+
+- **USB drives**: a drive that was just plugged in gets a few seconds to become readable, and Files always uses the same
+  folder for it.
+
 ## 1.1.3
 
 - **USB drives**: no more "Access denied" where the head unit lets apps read the drive: Files opens it directly, without
