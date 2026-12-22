@@ -281,7 +281,7 @@ public final class FilesUsb {
         return request;
     }
 
-    /** Injection point: Files is about to ask for access to the drive (1.13458: kmp.d()). */
+    /** Injection point: Files is about to ask for access to the drive (1.13458: kmp.d()). Logs why. */
     public static void asking(android.content.Intent request) {
         try {
             Context context = context();
@@ -299,16 +299,10 @@ public final class FilesUsb {
             }
             text.append("; asks ").append(request == null ? "nobody" : request.getPackage());
             Log.i(TAG, text.toString());
-            if (SHOW_REASON && context != null) {
-                android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_LONG).show();
-            }
         } catch (Throwable error) {
             Log.w(TAG, "could not describe the access request", error);
         }
     }
-
-    /** Test builds: shows on screen why Files has to ask for access to the drive. */
-    private static final boolean SHOW_REASON = true;
 
     /** Files' own objects have short obfuscated names: show their fields instead of a hash. */
     private static String describe(Object value, int depth) {
