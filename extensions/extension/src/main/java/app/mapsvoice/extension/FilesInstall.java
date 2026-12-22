@@ -56,17 +56,64 @@ public final class FilesInstall {
         }
     }
 
-    /** Files' install sessions that nobody has accepted (or refused: those are gone). */
-    private static Set<Integer> waiting() throws ReflectiveOperationException {
+    private static List<PackageInstaller.SessionInfo> sessions() throws ReflectiveOperationException {
         Context context = (Context) Class.forName("android.app.ActivityThread")
                 .getMethod("currentApplication").invoke(null);
-        List<PackageInstaller.SessionInfo> sessions =
-                context.getPackageManager().getPackageInstaller().getMySessions();
+        return context.getPackageManager().getPackageInstaller().getMySessions();
+    }
+
+    /** Files' install sessions that nobody has accepted (or refused: those are gone). */
+    private static Set<Integer> waiting() throws ReflectiveOperationException {
         Set<Integer> waiting = new HashSet<>();
-        for (PackageInstaller.SessionInfo session : sessions) {
+        for (PackageInstaller.SessionInfo session : sessions()) {
             if (session.getProgress() < WAITING) waiting.add(session.getSessionId());
         }
         return waiting;
+    }
+
+    // The storage screen, locked while it installs an app.
+
+    private static final long CHECK_MS = 1_500;
+    /** The storage screen locked by an install that hasn't been unlocked yet. */
+    private static java.lang.ref.WeakReference<Object> locked = new java.lang.ref.WeakReference<>(null);
+
+    /**
+     * Injection point: the storage screen locked itself (no long-press, no menus) because an install started. Files
+     * unlocks it when the screen hears that the install ended, but the progress bar hears it too, and if it is first
+     * it resets the state: the screen then stays locked until it is opened again. So the install is also watched here.
+     */
+    public static void screenLocked(Object screen) {
+        locked = new java.lang.ref.WeakReference<>(screen);
+        Handler handler = new Handler(Looper.getMainLooper());
+        handler.postDelayed(new Runnable() {
+            private int ended;
+
+            @Override
+            public void run() {
+                try {
+                    if (locked.get() != screen) return;
+                    ended = sessions().isEmpty() ? ended + 1 : 0;
+                    if (ended < 2) {
+                        handler.postDelayed(this, CHECK_MS);
+                        return;
+                    }
+                    Log.i(TAG, "install ended, unlocking the storage screen");
+                    unlock(screen);
+                } catch (Throwable t) {
+                    Log.w(TAG, "could not unlock the storage screen", t);
+                }
+            }
+        }, 2 * CHECK_MS);
+    }
+
+    /** Injection point: the storage screen is locked or unlocked, by anything. */
+    public static void lockChanged(Object screen) {
+        if (locked.get() == screen) locked.clear();
+    }
+
+    /** Unlocks the storage screen, as Files does. Its body is written by the patch. */
+    private static void unlock(Object screen) {
+        throw new UnsupportedOperationException("not patched");
     }
 
     /** Files' own cancel. Its body is written by the patch. */
