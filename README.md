@@ -9,9 +9,9 @@ cars without Google services.
 
 1. Install [MicroG-RE](https://github.com/MorpheApp/MicroG-RE).
 2. Download **Files by Google 1.13458.1032388827.0-release** (arm64-v8a, nodpi)
-   [from APKMirror](https://www.apkmirror.com/apk/google-inc/files-go/files-by-google-1-13458-1032388827-0-release-release/files-by-google-1-13458-1032388827-0-release-13-android-apk-download/).
+   [from APKMirror](https://www.apkmirror.com/apk/google-inc/files-go/files-by-google-1-13458-1032388827-0-release-release/files-by-google-1-13458-1032388827-0-release-5-android-apk-download/).
 3. In Morphe Manager, add this patch source: `https://github.com/darkfakinaway69/files-by-google-for-byd-destroyer`
-4. Patch Files by Google with **MicroG-RE support** and **USB drives**, plus any optional patch you want.
+4. Patch Files by Google with **MicroG-RE support**, **USB drives** and **Install apps**, plus any optional patch you want.
 5. Patch settings are in Files: **Settings → BYD Settings** (just above About).
 
 ## Patches
@@ -20,6 +20,7 @@ cars without Google services.
 |---|---|
 | MicroG-RE support | Runs Files without Google Play services, using MicroG-RE. Replaces the original app (uninstall it first if Android refuses). |
 | USB drives | Files only shows USB drives on Android 12 and newer: this makes them show on the head unit's Android 10, under **USB storage**, so you can install APKs and copy files from them. Files asks once for access to the drive. To eject, use the car's settings or unplug it. |
+| Install apps | Fixes installing APKs from Files, which stopped with "Canceling…" right after Install was pressed. |
 | Disable Recents | Optional. Removes the Recents row from the Browse screen (and from the Two panes folder pane). |
 | Disable Quick Share | Optional. Removes Quick Share: the Receive button on the home screen and the Quick Share entries in the folders' menus. |
 | Disable Safe folder | Optional. Removes Safe folder from Browse, Settings and the menus. Files already in it stay there: move them out first. |
