@@ -19,7 +19,7 @@ cars without Google services.
 | Patch | What it does |
 |---|---|
 | MicroG-RE support | Runs Files without Google Play services, using MicroG-RE. Replaces the original app (uninstall it first if Android refuses). |
-| USB drives | Files only shows USB drives on Android 12 and newer: this makes them show on the head unit's Android 10, under **USB storage**, so you can install APKs and copy files from them. Files asks once for access to the drive. To eject, use the car's settings or unplug it. |
+| USB drives | Files only shows USB drives on Android 12 and newer: this makes them show on the head unit's Android 10, under **USB storage**, so you can install APKs and copy files from them. Files opens the drive directly where the head unit lets apps read it, and otherwise asks once for access to it. To eject, use the car's settings or unplug it. |
 | Install apps | Fixes installing APKs from Files, which stopped with "Canceling…" right after Install was pressed. |
 | Disable Recents | Optional. Removes the Recents row from the Browse screen (and from the Two panes folder pane). |
 | Disable Quick Share | Optional. Removes Quick Share: the Receive button on the home screen and the Quick Share entries in the folders' menus. |

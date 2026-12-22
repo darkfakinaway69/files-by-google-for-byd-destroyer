@@ -1,9 +1,9 @@
 # Changelog
 
-## 1.1.3-dev.1 (beta)
+## 1.1.3
 
 - **USB drives**: no more "Access denied" where the head unit lets apps read the drive: Files opens it directly, without
-  asking for folder access. If it has to ask, it uses the car's own folder picker, and a "USB: ..." message shows why.
+  asking for folder access. If it has to ask, it uses the car's own folder picker.
 - **Patch log**: misses much less when Android cuts the log reader off.
 
 ## 1.1.2
