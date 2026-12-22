@@ -32,6 +32,10 @@ without it (uninstalling Files also removes it). When there is no such access bu
 now opens the drive by its path, as it does on Android 12 and newer. Changing files on the drive may then not work:
 Android 10 usually lets apps only read it. Otherwise the request goes to the system's own picker, not to another app's.
 
+Files leaves writing out what it copied to Android, which may still hold it in memory when the drive is unplugged: an
+empty file is left. Each file written to a drive is now written out (fsync) and its size checked before Files goes on
+(and, for a move, before it deletes the original).
+
 **Limits.** No eject button (only system apps can unmount a drive): eject it from the car's settings, or unplug it.
 Checked against Files by Google 1.13458.
 
