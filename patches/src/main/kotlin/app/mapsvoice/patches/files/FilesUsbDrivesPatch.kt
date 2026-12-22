@@ -340,12 +340,61 @@ val filesUsbDrivesPatch = patch(
 
         giveUsbDocumentsARoot(usbTypeConstants, root)
         openWithoutFolderAccess(lookup)
+        reportFailures()
     }
 }
 
 private const val FILES_USB = "Lapp/mapsvoice/extension/FilesUsb;"
 private const val INTENT_TYPE = "Landroid/content/Intent;"
 private const val PICK_FOLDER = "android.intent.action.OPEN_DOCUMENT_TREE"
+
+/** The storage screen's failed copy, move, ... (1.13458: hvc.a(Object, Throwable)). */
+internal object OperationFailedFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("Ljava/lang/Object;", "Ljava/lang/Throwable;"),
+    filters = listOf(
+        string("Failed to copy files"),
+    ),
+)
+
+/** Files' copying (1.13458: qdm). */
+internal object CopyFilesFingerprint : Fingerprint(
+    filters = listOf(
+        string("Error opening src/target doc in file copy "),
+    ),
+)
+
+/**
+ * "Error unknown": Files drops the reason. FilesUsb.failed logs it where the storage screen gets a failure, where Files
+ * turns an I/O error into its own code (qdm.n(IOException)), and where it makes its own error with a cause
+ * (qch(String, int, Throwable)).
+ */
+private fun reportFailures() {
+    val failed = OperationFailedFingerprint.method
+    failed.addInstruction(0, "invoke-static/range { p2 .. p2 }, $FILES_USB->failed(Ljava/lang/Throwable;)V")
+
+    val copy = CopyFilesFingerprint.method
+    val codes = mutableClassDefBy(copy.definingClass).methods.singleOrNull {
+        AccessFlags.STATIC.isSet(it.accessFlags) && it.returnType == "I" &&
+            it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/io/IOException;")
+    } ?: throw PatchException("USB drives: no I/O error codes in ${copy.definingClass}")
+    codes.addInstruction(0, "invoke-static/range { p0 .. p0 }, $FILES_USB->failed(Ljava/lang/Throwable;)V")
+
+    val code = copy.instructions.toList()
+    val at = code.indexOfFirst { it.getReference<StringReference>()?.string == "Error opening src/target doc in file copy " }
+    val error = (at - 3..at + 6).firstNotNullOfOrNull { i ->
+        code.getOrNull(i)?.getReference<MethodReference>()?.takeIf {
+            it.name == "<init>" && it.parameterTypes.map(CharSequence::toString) == listOf(STRING_TYPE, "I", "Ljava/lang/Throwable;")
+        }
+    } ?: throw PatchException("USB drives: no error with a cause in $copy")
+    val init = mutableClassDefBy(error.definingClass).methods.first {
+        it.name == "<init>" && it.parameterTypes.map(CharSequence::toString) == error.parameterTypes.map(CharSequence::toString)
+    }
+    val end = init.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
+    // The error itself has its message and cause by now.
+    init.addInstructionsAtControlFlowLabel(end, "invoke-static { p0, p2 }, $FILES_USB->failed(Ljava/lang/Throwable;I)V")
+    usbLogger.info("USB drives: failures reported in $failed, $codes, $init")
+}
 
 /** Asking for the USB drive's folder access (1.13458: kmp.d). */
 internal object UsbAccessRequestFingerprint : Fingerprint(
