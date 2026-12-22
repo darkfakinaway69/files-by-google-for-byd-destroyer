@@ -220,6 +220,37 @@ public final class FilesUsb {
         return !readable(shown) && readable(raw) ? raw : shown;
     }
 
+    private static long lastShown;
+
+    /** Injection point: a failed file operation, with Files' own code for it (1: "Error unknown"). Logs the reason. */
+    public static void failed(Throwable error, int code) {
+        try {
+            StringBuilder text = new StringBuilder();
+            Throwable cause = error;
+            for (int i = 0; cause != null && i < 5; i++, cause = cause.getCause()) {
+                if (i > 0) text.append(" <- ");
+                text.append(cause.getClass().getSimpleName()).append(": ").append(cause.getMessage());
+            }
+            Log.w(TAG, "file operation failed (" + code + "): " + text, error);
+            if (!SHOW_FAILURES || code != 1) return;
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                long now = android.os.SystemClock.elapsedRealtime();
+                Context context = context();
+                if (context == null || lastShown != 0 && now - lastShown < 3_000) return;
+                lastShown = now;
+                android.widget.Toast.makeText(context, "Files: " + text, android.widget.Toast.LENGTH_LONG).show();
+            });
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static void failed(Throwable error) {
+        failed(error, 1);
+    }
+
+    /** Betas: shows the reason behind "Error unknown" on screen. */
+    private static final boolean SHOW_FAILURES = true;
+
     /** How long a drive that was just plugged in gets to become readable. */
     private static final long READY_MS = 4_000;
     private static String waitedFor;

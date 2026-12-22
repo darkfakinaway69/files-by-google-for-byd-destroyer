@@ -4,6 +4,7 @@
 
 - **USB drives**: a drive that was just plugged in gets a few seconds to become readable, and Files always uses the same
   folder for it.
+- "Error unknown" after a copy or move: the real reason is shown on screen (beta only) and written to the Patch log.
 
 ## 1.1.3
 
