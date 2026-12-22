@@ -210,10 +210,48 @@ public final class FilesUsb {
         return null;
     }
 
-    /** The drive's folder that Files can read: /storage/... if the head unit shows it to apps, else the raw mount. */
+    /**
+     * The drive's folder: /storage/..., where Android shows drives to apps; the raw mount only if just that one can be
+     * read. The same answer while the drive is still getting ready (neither can be read yet), because Files keeps it.
+     */
     private static String folder(String uuid) {
         String shown = "/storage/" + uuid;
-        return readable(shown) ? shown : "/mnt/media_rw/" + uuid;
+        String raw = "/mnt/media_rw/" + uuid;
+        return !readable(shown) && readable(raw) ? raw : shown;
+    }
+
+    /** How long a drive that was just plugged in gets to become readable. */
+    private static final long READY_MS = 4_000;
+    private static String waitedFor;
+
+    /**
+     * Whether the drive's folder can be read. A drive is listed as mounted a moment before apps can read it, so the
+     * first time it is waited for (not on the main thread, and once per drive until it is unplugged).
+     */
+    private static synchronized boolean ready(String uuid, String path) {
+        if (readable(path)) {
+            waitedFor = uuid;
+            return true;
+        }
+        if (uuid.equals(waitedFor) || android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) return false;
+        Context context = context();
+        if (context == null || context.checkSelfPermission("android.permission.READ_EXTERNAL_STORAGE") != 0) return false;
+        waitedFor = uuid;
+        long start = android.os.SystemClock.elapsedRealtime();
+        try {
+            while (android.os.SystemClock.elapsedRealtime() - start < READY_MS) {
+                Thread.sleep(200);
+                if (readable(path)) {
+                    Log.i(TAG, uuid + " readable after " + (android.os.SystemClock.elapsedRealtime() - start) + " ms");
+                    return true;
+                }
+            }
+            Log.i(TAG, uuid + " not readable after " + READY_MS + " ms");
+        } catch (InterruptedException stop) {
+            waitedFor = null;
+            Thread.currentThread().interrupt();
+        }
+        return false;
     }
 
     private static boolean readable(String path) {
@@ -237,7 +275,12 @@ public final class FilesUsb {
             String[] drive = fromMounts();
             if (drive == null) drive = fromStorageVolumes();
             boolean granted = drive != null && granted(drive[0]);
-            boolean byPath = drive != null && !granted && readable(drive[1]);
+            if (drive == null) {
+                synchronized (FilesUsb.class) {
+                    waitedFor = null;
+                }
+            }
+            boolean byPath = drive != null && !granted && ready(drive[0], drive[1]);
             String access = drive == null ? "no drive" : drive[0] + " at " + drive[1]
                     + (granted ? ", folder access given" : byPath ? ", opened by path" : ", needs folder access");
             if (!access.equals(lastAccess)) {
