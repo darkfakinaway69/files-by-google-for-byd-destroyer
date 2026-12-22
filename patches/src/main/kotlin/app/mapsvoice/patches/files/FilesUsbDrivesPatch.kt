@@ -339,7 +339,80 @@ val filesUsbDrivesPatch = patch(
         if (more == 0) throw PatchException("USB drives: no Android 12 check where Files handles USB drives")
 
         giveUsbDocumentsARoot(usbTypeConstants, root)
+        openWithoutFolderAccess(lookup)
     }
+}
+
+private const val FILES_USB = "Lapp/mapsvoice/extension/FilesUsb;"
+private const val INTENT_TYPE = "Landroid/content/Intent;"
+private const val PICK_FOLDER = "android.intent.action.OPEN_DOCUMENT_TREE"
+
+/** Asking for the USB drive's folder access (1.13458: kmp.d). */
+internal object UsbAccessRequestFingerprint : Fingerprint(
+    returnType = "V",
+    filters = listOf(
+        string("[USB-OTG] No activity to handle StorageVolume.createAccessIntent(String)"),
+    ),
+)
+
+/**
+ * How Files gets to the USB drive (1.13458: qez.e()): `if (Android 12) by path else folder access (OPEN_DOCUMENT_TREE)`.
+ * Without that access Files says "Access denied". FilesUsb.openByPath also takes the first way when there is no access
+ * but the folder can be read; the folder picker request (qez.i()) goes to the system's own picker.
+ */
+private fun openWithoutFolderAccess(lookup: Method) {
+    fun Method.names(text: String) =
+        implementation?.instructions?.any { it.getReference<StringReference>()?.string == text } == true
+
+    val found = mutableListOf<Pair<String, Method>>()
+    classDefForEach { classDef ->
+        classDef.methods.filter { it.callsMethod(lookup) && it.names(PICK_FOLDER) }.forEach { found += classDef.type to it }
+    }
+    val (type, original) = found.singleOrNull()
+        ?: throw PatchException("USB drives: ${found.size} ways to the USB drive found, expected 1")
+    val access = mutableClassDefBy(type)
+    val method = access.methods.first { it.name == original.name && it.returnType == original.returnType && it.parameterTypes.isEmpty() }
+    val code = method.instructions.toList()
+    val at = (2 until code.size).filter { i ->
+        code[i].opcode == Opcode.MOVE_RESULT &&
+            (code[i - 2] as? NarrowLiteralInstruction)?.narrowLiteral == 31 &&
+            code[i - 1].getReference<MethodReference>()?.let {
+                it.returnType == "Z" && it.parameterTypes.map(CharSequence::toString) == listOf("I")
+            } == true
+    }.singleOrNull() ?: throw PatchException("USB drives: no Android 12 check in $method")
+    val register = (code[at] as OneRegisterInstruction).registerA
+    method.addInstruction(at + 1, "invoke-static/range { v$register .. v$register }, $FILES_USB->openByPath(Z)Z")
+    method.addInstruction(at + 2, "move-result v$register")
+
+    val picker = access.methods.singleOrNull {
+        AccessFlags.STATIC.isSet(it.accessFlags) && it.returnType == INTENT_TYPE && it.names(PICK_FOLDER)
+    } ?: throw PatchException("USB drives: no folder picker request in $type")
+    picker.instructions.withIndex().filter { it.value.opcode == Opcode.RETURN_OBJECT }.map { it.index }.reversed()
+        .forEach { index ->
+            val result = (picker.getInstruction(index) as OneRegisterInstruction).registerA
+            picker.addInstructionsAtControlFlowLabel(
+                index,
+                """
+                    invoke-static/range { v$result .. v$result }, $FILES_USB->systemPicker($INTENT_TYPE)$INTENT_TYPE
+                    move-result-object v$result
+                """,
+            )
+        }
+
+    val request = UsbAccessRequestFingerprint.method
+    val status = request.parameterTypes.singleOrNull()?.toString()
+        ?: throw PatchException("USB drives: unexpected parameters in $request")
+    val intent = mutableClassDefBy(status).fields.singleOrNull { it.type == INTENT_TYPE }
+        ?: throw PatchException("USB drives: no request in $status")
+    if (request.implementation!!.registerCount < 3) throw PatchException("USB drives: no free register in $request")
+    request.addInstructionsWithLabels(
+        0,
+        """
+            iget-object v0, p1, $status->${intent.name}:$INTENT_TYPE
+            invoke-static { v0 }, $FILES_USB->asking($INTENT_TYPE)V
+        """,
+    )
+    usbLogger.info("USB drives: opened by path when readable in $method, asks in $request")
 }
 
 /** Files' document lookup for a link (1.13458: qet.b(Uri), 1.13298: qdq.b(Uri)). */

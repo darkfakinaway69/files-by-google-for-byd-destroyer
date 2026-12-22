@@ -172,7 +172,7 @@ public final class FilesUsb {
                 String mount = part[1];
                 String uuid = mount.substring(mount.lastIndexOf('/') + 1);
                 Log.i(TAG, "mount: public:" + id + " at " + mount + (usbMajor(major) ? " (USB disk)" : ""));
-                if (usbMajor(major) && !uuid.isEmpty()) return new String[] { uuid, "/mnt/media_rw/" + uuid };
+                if (usbMajor(major) && !uuid.isEmpty()) return new String[] { uuid, folder(uuid) };
             }
         } catch (Throwable error) {
             Log.i(TAG, "mounts not readable: " + error);
@@ -205,10 +205,110 @@ public final class FilesUsb {
                     // Unknown form: keep it.
                 }
             }
-            return new String[] { uuid, "/mnt/media_rw/" + uuid };
+            return new String[] { uuid, folder(uuid) };
         }
         return null;
     }
+
+    /** The drive's folder that Files can read: /storage/... if the head unit shows it to apps, else the raw mount. */
+    private static String folder(String uuid) {
+        String shown = "/storage/" + uuid;
+        return readable(shown) ? shown : "/mnt/media_rw/" + uuid;
+    }
+
+    private static boolean readable(String path) {
+        try {
+            return new java.io.File(path).list() != null;
+        } catch (Throwable error) {
+            return false;
+        }
+    }
+
+    private static String lastAccess;
+
+    /**
+     * Injection point: how Files gets to the drive (1.13458: qez.e()). [android12] is its own check: from Android 12
+     * on it opens the drive by its path, before that it needs the folder access given in Android's folder picker,
+     * and says "Access denied" without it. True: by path, when there is no such access but the folder can be read.
+     */
+    public static boolean openByPath(boolean android12) {
+        if (android12) return true;
+        try {
+            String[] drive = fromMounts();
+            if (drive == null) drive = fromStorageVolumes();
+            boolean granted = drive != null && granted(drive[0]);
+            boolean byPath = drive != null && !granted && readable(drive[1]);
+            String access = drive == null ? "no drive" : drive[0] + " at " + drive[1]
+                    + (granted ? ", folder access given" : byPath ? ", opened by path" : ", needs folder access");
+            if (!access.equals(lastAccess)) {
+                lastAccess = access;
+                Log.i(TAG, "access: " + access);
+            }
+            return byPath;
+        } catch (Throwable error) {
+            Log.w(TAG, "access check failed", error);
+            return false;
+        }
+    }
+
+    private static boolean granted(String uuid) {
+        Context context = context();
+        if (context == null) return false;
+        for (android.content.UriPermission permission : context.getContentResolver().getPersistedUriPermissions()) {
+            android.net.Uri uri = permission.getUri();
+            if ("com.android.externalstorage.documents".equals(uri.getAuthority())
+                    && String.valueOf(uri.getLastPathSegment()).equalsIgnoreCase(uuid + ":")) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Injection point: the folder picker request (1.13458: qez.i()). Files only takes a folder from Android's own
+     * storage, so the request goes to the system's picker, not to another app that offers one.
+     */
+    public static android.content.Intent systemPicker(android.content.Intent request) {
+        try {
+            Context context = context();
+            if (context == null) return request;
+            for (android.content.pm.ResolveInfo app : context.getPackageManager().queryIntentActivities(request, 0)) {
+                if ((app.activityInfo.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0) {
+                    return request.setPackage(app.activityInfo.packageName);
+                }
+            }
+        } catch (Throwable error) {
+            Log.w(TAG, "system folder picker not found", error);
+        }
+        return request;
+    }
+
+    /** Injection point: Files is about to ask for access to the drive (1.13458: kmp.d()). */
+    public static void asking(android.content.Intent request) {
+        try {
+            Context context = context();
+            StringBuilder text = new StringBuilder("USB: ").append(lastAccess);
+            String[] drive = fromMounts();
+            text.append("; mount ").append(drive == null ? "none" : drive[1]);
+            if (context != null) {
+                text.append("; pickers");
+                for (android.content.pm.ResolveInfo app : context.getPackageManager().queryIntentActivities(
+                        new android.content.Intent("android.intent.action.OPEN_DOCUMENT_TREE"), 0)) {
+                    text.append(' ').append(app.activityInfo.packageName);
+                }
+                text.append("; storage permission ").append(context.checkSelfPermission(
+                        "android.permission.READ_EXTERNAL_STORAGE") == 0 ? "yes" : "no");
+            }
+            text.append("; asks ").append(request == null ? "nobody" : request.getPackage());
+            Log.i(TAG, text.toString());
+            if (SHOW_REASON && context != null) {
+                android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_LONG).show();
+            }
+        } catch (Throwable error) {
+            Log.w(TAG, "could not describe the access request", error);
+        }
+    }
+
+    /** Test builds: shows on screen why Files has to ask for access to the drive. */
+    private static final boolean SHOW_REASON = true;
 
     /** Files' own objects have short obfuscated names: show their fields instead of a hash. */
     private static String describe(Object value, int depth) {
