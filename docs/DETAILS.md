@@ -30,6 +30,18 @@ found. Now, while a USB drive is mounted, that check returns the drive's name (i
 **Limits.** No eject button (only system apps can unmount a drive): eject it from the car's settings, or unplug it.
 Checked against Files by Google 1.13458.
 
+## Install apps
+
+Files copies an APK to an installer session, opens the system's "Do you want to install this app?" screen, and cancels
+the session ("Canceling…") when that screen's result isn't OK. Android 10's own installer never returns OK there: on
+Install it tells the session "accepted" and closes, which reads as "cancelled". So Files cancelled the install the user
+had just accepted.
+
+The patch sends that one cancel through the extension (`FilesInstall`), which leaves the session alone: Files still
+gets the real outcome (installed, refused, failed) from the session itself. If the screen closed without any answer
+(for example, installs from Files not allowed), the session is cancelled after 10 seconds. Files' own Cancel button
+works as before. Checked against Files by Google 1.13458.
+
 ## Disable Recents
 
 Browse adds its Recents row as a fragment ("QUICK_ACCESS_FRAGMENT") when it isn't there yet. The patch jumps past
@@ -111,12 +123,12 @@ the update.
 
 ## Code layout (developer)
 
-Patches: `patches/src/main/kotlin/app/mapsvoice/patches/`: `files/` (MicroG-RE support, USB drives, Disable Recents,
+Patches: `patches/src/main/kotlin/app/mapsvoice/patches/`: `files/` (MicroG-RE support, USB drives, Install apps, Disable Recents,
 Disable Quick Share, Disable Safe folder, Display size, Two panes; `FilesActivityContext.kt`: the activities' context, shared by
 Display size and Two panes; `GmsCoreNames.kt`: Play services' names for MicroG-RE support), `settings/` (the
 BYD Settings row) and `patchlog/` (Patch log). The code they add to Files:
 `extensions/extension/src/main/java/app/mapsvoice/extension/`: `FilesHide` (Disable Safe folder's menus), `FilesUsb`
-(USB drives), `display/` (Display size, and the activities' context), `twopane/` (Two panes), `settings/` (BYD Settings) and `patchlog/` (Patch log).
+(USB drives), `FilesInstall` (Install apps), `display/` (Display size, and the activities' context), `twopane/` (Two panes), `settings/` (BYD Settings) and `patchlog/` (Patch log).
 
 These patches came from [google-maps-automotive-for-byd-destroyer](https://github.com/darkfakinaway69/google-maps-automotive-for-byd-destroyer) (up to its
 1.16.34), which keeps the Maps, YouTube Music and Spotify patches.

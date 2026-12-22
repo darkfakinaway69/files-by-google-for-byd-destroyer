@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2
+
+- New patch: **Install apps**. Fixes installing APKs from Files, which stopped with "Canceling…" right after Install
+  was pressed.
+- The download link for Files by Google now opens the arm64-v8a APK (it opened the 32-bit one).
+
 ## 1.1.1
 
 - The patch settings in Files are now called **BYD Settings** (Settings → BYD Settings, just above About), as in the
