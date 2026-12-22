@@ -5,6 +5,8 @@
 - **USB drives**: a drive that was just plugged in gets a few seconds to become readable, and Files always uses the same
   folder for it.
 - **Install apps**: the storage screen no longer stays locked (no long-press, no menus) after installing an app.
+- **USB drives**: files copied or moved to a drive are written out to it at once, and their size is checked, so
+  unplugging it afterwards doesn't leave empty (0 KB) files.
 - "Error unknown" after a copy or move: the real reason is shown on screen (beta only) and written to the Patch log.
 
 ## 1.1.3

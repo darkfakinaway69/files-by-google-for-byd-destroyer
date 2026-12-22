@@ -220,6 +220,47 @@ public final class FilesUsb {
         return !readable(shown) && readable(raw) ? raw : shown;
     }
 
+    /**
+     * Injection point: Files has just written [file] (a copy, a move or an extracted file; for a move, before it deletes
+     * the original), [size] bytes. On a removable drive the data may still only be in Android's memory: a drive that is
+     * unplugged then (or loses power with the car) keeps an empty file. So it is written out now, and its size checked;
+     * Files gets a failure otherwise.
+     */
+    public static void written(java.io.File file, long size) {
+        if (file == null || !onDrive(file.getPath())) return;
+        long start = android.os.SystemClock.elapsedRealtime();
+        java.io.IOException problem = null;
+        try (java.io.RandomAccessFile open = new java.io.RandomAccessFile(file, "rw")) {
+            try {
+                android.system.Os.fsync(open.getFD());
+            } catch (android.system.ErrnoException error) {
+                // Not every file system can do it; any other error means the data didn't get there.
+                if (error.errno != android.system.OsConstants.EINVAL && error.errno != android.system.OsConstants.ENOSYS) {
+                    problem = new java.io.IOException("not written to the drive: " + file, error);
+                }
+            }
+            if (problem == null && open.length() != size) {
+                problem = new java.io.IOException("only " + open.length() + " of " + size + " bytes on the drive: " + file);
+            }
+        } catch (java.io.IOException error) {
+            if (problem == null) problem = new java.io.IOException("could not check on the drive: " + file, error);
+        }
+        if (problem != null) FilesUsb.<RuntimeException>raise(problem);
+        Log.i(TAG, "written to the drive: " + file.getName() + ", " + size + " bytes, "
+                + (android.os.SystemClock.elapsedRealtime() - start) + " ms");
+    }
+
+    private static boolean onDrive(String path) {
+        return path.startsWith("/mnt/media_rw/")
+                || path.startsWith("/storage/") && !path.startsWith("/storage/emulated") && !path.startsWith("/storage/self");
+    }
+
+    /** Files' copying catches an IOException, and reports the file as failed. */
+    @SuppressWarnings("unchecked")
+    private static <T extends Throwable> void raise(Throwable error) throws T {
+        throw (T) error;
+    }
+
     private static long lastShown;
 
     /** Injection point: a failed file operation, with Files' own code for it (1: "Error unknown"). Logs the reason. */

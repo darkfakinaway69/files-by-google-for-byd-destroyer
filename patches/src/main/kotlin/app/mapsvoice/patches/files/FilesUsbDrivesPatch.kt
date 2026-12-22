@@ -341,6 +341,7 @@ val filesUsbDrivesPatch = patch(
         giveUsbDocumentsARoot(usbTypeConstants, root)
         openWithoutFolderAccess(lookup)
         reportFailures()
+        writeOutCopies()
     }
 }
 
@@ -356,6 +357,29 @@ internal object OperationFailedFingerprint : Fingerprint(
         string("Failed to copy files"),
     ),
 )
+
+/** The check of each written file (1.13458: qgd.g(document, size, onMismatch)); for SD cards only. */
+internal object WrittenFileCheckFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    returnType = "V",
+    filters = listOf(
+        string("Suspect faulty OS! Target document size is 0 for "),
+    ),
+)
+
+/** Files checks each file it has written there: FilesUsb.written makes sure that it is on the USB drive too. */
+private fun writeOutCopies() {
+    val check = WrittenFileCheckFingerprint.method
+    if (check.parameterTypes.getOrNull(1)?.toString() != "J") throw PatchException("USB drives: unexpected parameters in $check")
+    val code = check.instructions.toList()
+    val at = code.indexOfFirst {
+        it.opcode == Opcode.INVOKE_INTERFACE && it.getReference<MethodReference>()?.returnType == "Ljava/io/File;"
+    }
+    if (at < 0 || code[at + 1].opcode != Opcode.MOVE_RESULT_OBJECT) throw PatchException("USB drives: no file in $check")
+    val file = (code[at + 1] as OneRegisterInstruction).registerA
+    check.addInstruction(at + 2, "invoke-static { v$file, p1, p2 }, $FILES_USB->written(Ljava/io/File;J)V")
+    usbLogger.info("USB drives: written files checked in $check")
+}
 
 /** Files' copying (1.13458: qdm). */
 internal object CopyFilesFingerprint : Fingerprint(
