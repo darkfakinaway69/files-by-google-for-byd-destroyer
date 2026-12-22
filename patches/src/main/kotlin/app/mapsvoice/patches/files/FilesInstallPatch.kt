@@ -13,10 +13,16 @@ import app.morphe.patcher.string
 import app.morphe.patcher.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import java.util.logging.Logger
 
 // Installing an APK from Files (1.13458 names in brackets): Files copies it to an installer session (hzn), opens the
@@ -35,6 +41,21 @@ internal object InstallStateFingerprint : Fingerprint(
         string("Failed to load the package installation state."),
     ),
 )
+
+/** Starts an install (juo.f): first tells the screen, with its own event (hxz). */
+internal object StartInstallFingerprint : Fingerprint(
+    returnType = "V",
+    filters = listOf(
+        string("Failed to install the package."),
+    ),
+)
+
+private val gotos = setOf(Opcode.GOTO, Opcode.GOTO_16, Opcode.GOTO_32)
+
+/** A call of a method that takes one boolean and returns nothing. */
+private fun Instruction.isLock() = opcode == Opcode.INVOKE_VIRTUAL && getReference<MethodReference>()?.let {
+    it.returnType == "V" && it.parameterTypes.map(CharSequence::toString) == listOf("Z")
+} == true
 
 private fun Method.takesNothing() = parameterTypes.isEmpty() && returnType == "V"
 
@@ -100,6 +121,70 @@ val filesInstallPatch = patch(
                 return-void
             """,
         )
+        unlockAfterInstall()
         installLogger.info("Install apps: $installer->$cancel() after the confirmation screen replaced in $method")
     }
+}
+
+/**
+ * The storage screen (hvn) locks itself when an install starts (hub.a, on the event hxz: `screen.H(true)`), and is
+ * unlocked when it hears that the install ended, which it can miss. FilesInstall.screenLocked watches the install too
+ * and unlocks the screen; lockChanged (every H) tells it when Files did so itself, or locked it for something else.
+ */
+private fun unlockAfterInstall() {
+    fun fail(what: String): Nothing = throw PatchException("Install apps: $what")
+    val event = StartInstallFingerprint.method.instructions.firstOrNull { it.opcode == Opcode.NEW_INSTANCE }
+        ?.getReference<TypeReference>()?.type ?: fail("no install event")
+
+    val found = mutableListOf<Pair<String, Method>>()
+    classDefForEach { classDef ->
+        classDef.methods.filter { method ->
+            val code = method.implementation?.instructions ?: return@filter false
+            code.any { it.getReference<StringReference>()?.string == "AppInstallationProgress" } &&
+                code.any { it.opcode == Opcode.CHECK_CAST && it.getReference<TypeReference>()?.type == event } &&
+                code.any { it.isLock() }
+        }.forEach { found += classDef.type to it }
+    }
+    val (type, original) = found.singleOrNull() ?: fail("${found.size} screens locked by an install, expected 1")
+    val method = mutableClassDefBy(type).methods.first {
+        it.name == original.name && it.returnType == original.returnType &&
+            it.parameterTypes.map(CharSequence::toString) == original.parameterTypes.map(CharSequence::toString)
+    }
+    // From the event on, along the jumps (the method handles many events), to the lock.
+    val code = method.instructions.toList()
+    val start = code.indexOfFirst { it.opcode == Opcode.CHECK_CAST && it.getReference<TypeReference>()?.type == event }
+    var at = start
+    var steps = 0
+    while (!code[at].isLock()) {
+        if (++steps > 60 || code[at].opcode in setOf(Opcode.RETURN_OBJECT, Opcode.THROW)) fail("no lock after the event in $method")
+        at = if (code[at].opcode in gotos) (code[at] as BuilderOffsetInstruction).target.location.index else at + 1
+    }
+    val call = code[at]
+    // It locks (true), not unlocks: the value is one of the constants set at the start of the method.
+    val value = (call as FiveRegisterInstruction).registerD
+    val constant = code.take(start).lastOrNull {
+        it is NarrowLiteralInstruction && it is OneRegisterInstruction && it.registerA == value
+    } as? NarrowLiteralInstruction
+    if (constant?.narrowLiteral != 1) fail("the screen isn't locked at $at in $method")
+    val lock = call.getReference<MethodReference>()!!
+    val screen = call.registerC
+    method.addInstructions(at + 1, "invoke-static { v$screen }, $FILES_INSTALL->screenLocked(Ljava/lang/Object;)V")
+
+    val set = mutableClassDefBy(lock.definingClass).methods.single {
+        it.name == lock.name && it.returnType == "V" && it.parameterTypes.map(CharSequence::toString) == listOf("Z")
+    }
+    // The extension, in another package, calls it.
+    set.accessFlags = (set.accessFlags or AccessFlags.PUBLIC.value) and
+        AccessFlags.PRIVATE.value.inv() and AccessFlags.PROTECTED.value.inv()
+    set.addInstructions(0, "invoke-static/range { p0 .. p0 }, $FILES_INSTALL->lockChanged(Ljava/lang/Object;)V")
+    mutableClassDefBy(FILES_INSTALL).methods.single { it.name == "unlock" }.addInstructions(
+        0,
+        """
+            check-cast p0, ${lock.definingClass}
+            const/4 v0, 0x0
+            invoke-virtual { p0, v0 }, ${lock.definingClass}->${lock.name}(Z)V
+            return-void
+        """,
+    )
+    installLogger.info("Install apps: ${lock.definingClass}->${lock.name}(false) after an install, from $method")
 }

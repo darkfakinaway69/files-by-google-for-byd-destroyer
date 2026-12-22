@@ -45,7 +45,12 @@ had just accepted.
 The patch sends that one cancel through the extension (`FilesInstall`), which leaves the session alone: Files still
 gets the real outcome (installed, refused, failed) from the session itself. If the screen closed without any answer
 (for example, installs from Files not allowed), the session is cancelled after 10 seconds. Files' own Cancel button
-works as before. Checked against Files by Google 1.13458.
+works as before.
+
+While an app installs, Files locks the storage screen (no long-press, no menus). It unlocks it when the screen hears
+that the install ended, but the progress bar hears it too and can reset the state first: the screen then stayed locked
+until it was opened again. The patch also watches the install session and unlocks the screen once it is gone. Checked
+against Files by Google 1.13458.
 
 ## Disable Recents
 
