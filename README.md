@@ -28,7 +28,7 @@ cars without Google services.
 
 ## Install
 
-1. Install [MicroG-RE](https://github.com/MorpheApp/MicroG-RE).
+1. Install [Morphe MicroG](https://github.com/MorpheApp/MicroG-RE/releases) **8.0 or newer** and open it once. It installs next to MicroG 7 and copies its accounts.
 2. Download **Files by Google 1.13458.1032388827.0-release** (arm64-v8a, nodpi)
    [from APKMirror](https://www.apkmirror.com/apk/google-inc/files-go/files-by-google-1-13458-1032388827-0-release-release/files-by-google-1-13458-1032388827-0-release-5-android-apk-download/).
 3. In Morphe Manager, add this patch source: `https://github.com/darkfakinaway69/files-by-google-for-byd-destroyer`
@@ -39,7 +39,7 @@ cars without Google services.
 
 | Patch | What it does |
 |---|---|
-| MicroG-RE support | Runs Files without Google Play services, using MicroG-RE. Replaces the original app (uninstall it first if Android refuses). |
+| MicroG-RE support | Runs Files without Google Play services, using Morphe MicroG 8.0 or newer (`1.1.4` and older: MicroG 7). Replaces the original app (uninstall it first if Android refuses). |
 | USB drives | Files only shows USB drives on Android 12 and newer: this makes them show on the head unit's Android 10, under **USB storage**, so you can install APKs and copy files from them. Files opens the drive directly where the head unit lets apps read it, and otherwise asks once for access to it. To eject, use the car's settings or unplug it. |
 | Install apps | Fixes installing APKs from Files, which stopped with "Canceling…" right after Install was pressed. |
 | Disable Recents | Optional. Removes the Recents row from the Browse screen (and from the Two panes folder pane). |
